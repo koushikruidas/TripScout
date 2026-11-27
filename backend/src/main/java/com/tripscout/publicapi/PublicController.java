@@ -125,8 +125,11 @@ class PublicController implements PublicApi {
                     d.setLastVerifiedAt(rs.getTimestamp("last_verified_at").toInstant().atOffset(ZoneOffset.UTC));
                     return d;
                 }).list();
-        var fares = db.sql("SELECT f.* FROM fare_option f JOIN package_variant v ON v.id = f.variant_id WHERE v.package_id = ? "
-                        + "AND f.publication_state = 'PUBLISHED' ORDER BY f.passenger_type, f.amount_minor").param(id)
+        var fares = db.sql("SELECT f.*, d.departure_date AS fare_date FROM fare_option f JOIN package_variant v ON v.id = f.variant_id "
+                        + "LEFT JOIN tour_departure d ON d.id = f.departure_id WHERE v.package_id = ? "
+                        + "AND (d.id IS NULL OR (d.departure_date >= ? AND d.source_presence <> 'WITHDRAWN_BY_SOURCE')) "
+                        + "AND f.publication_state = 'PUBLISHED' ORDER BY f.passenger_type, d.departure_date, f.amount_minor")
+                .params(id, Date.valueOf(LocalDate.now(clock)))
                 .query((rs, i) -> {
                     var f = new Fare(rs.getString("passenger_type"), rs.getString("occupancy"), rs.getString("pricing_basis"),
                             new Money(rs.getLong("amount_minor"), rs.getString("currency").strip()), rs.getString("tax_status"),
@@ -134,6 +137,7 @@ class PublicController implements PublicApi {
                     f.setAgeMin(rs.getObject("age_min", Integer.class));
                     f.setAgeMax(rs.getObject("age_max", Integer.class));
                     f.setSeatBasis(rs.getString("seat_basis"));
+                    if (rs.getDate("fare_date") != null) f.setDepartureDate(rs.getDate("fare_date").toLocalDate());
                     f.setSourceText(rs.getString("source_text"));
                     return f;
                 }).list();

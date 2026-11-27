@@ -186,7 +186,7 @@ public final class Normaliser {
                 FieldClass.CRITICAL, Long.toString(f.amountInr() * 100), note, f.page(), f.quote(), verified, bound);
         record(ev);
         return new Normalised.Fare(passenger, occupancy, min, max, seat, f.amountInr() * 100,
-                taxStatus(f.page()), transportStatus(quote), ev);
+                taxStatus(f.page()), transportStatus(quote), ev, null);
     }
 
     private boolean titleLineWithDates(String quote) {

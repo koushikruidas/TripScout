@@ -101,6 +101,12 @@ public class Publisher {
         }
 
         String packageSlug = slug(n.operatorName() + " " + n.packageName());
+        if (db.sql("SELECT type = 'WEBSITE' FROM source WHERE id = ?").param(in.sourceId()).query(Boolean.class).single()) {
+            String base = packageSlug;
+            for (int i = 2; db.sql("SELECT count(*) FROM tour_package WHERE slug = ?").param(packageSlug).query(Long.class).single() > 0; i++) {
+                packageSlug = base + "-" + i;
+            }
+        }
         boolean exists = db.sql("SELECT count(*) FROM tour_package WHERE slug = ? OR source_document_id = ?")
                 .params(packageSlug, in.documentId()).query(Long.class).single() > 0;
         if (exists) {
@@ -166,10 +172,18 @@ public class Publisher {
     }
 
     void insertFare(UUID variantId, Normalised.Fare f) {
+        UUID departureId = null;
+        if (f.departureDate() != null) {
+            departureId = db.sql("SELECT id FROM tour_departure WHERE variant_id = ? AND departure_date = ?")
+                    .params(variantId, java.sql.Date.valueOf(f.departureDate())).query(UUID.class).optional().orElse(null);
+            if (departureId == null) return; // its date was not accepted, so neither is its price
+        }
+        UUID fareId = UUID.randomUUID();
         db.sql("INSERT INTO fare_option (id, variant_id, passenger_type, age_min, age_max, occupancy, seat_basis, pricing_basis, amount_minor, "
                         + "currency, tax_status, transport_fare_status, comparable, source_text) VALUES (?,?,?,?,?,?,?,'PER_PERSON',?,'INR',?,?,?,?)")
-                .params(UUID.randomUUID(), variantId, f.passengerType(), f.ageMin(), f.ageMax(), f.occupancy(), f.seatBasis(),
+                .params(fareId, variantId, f.passengerType(), f.ageMin(), f.ageMax(), f.occupancy(), f.seatBasis(),
                         f.amountMinor(), f.taxStatus(), f.transportStatus(), f.comparable(), f.evidence().quote()).update();
+        db.sql("UPDATE fare_option SET departure_id = ? WHERE id = ?").params(departureId, fareId).update();
     }
 
     List<UUID> record(Input in, UUID draftId, Decision decision, List<String> reasons) {
@@ -192,6 +206,30 @@ public class Publisher {
 
     void link(UUID revisionId, List<UUID> evidenceIds) {
         evidenceIds.forEach(e -> db.sql("INSERT INTO revision_evidence VALUES (?, ?)").params(revisionId, e).update());
+    }
+
+    /**
+     * A website listing is gone. Dates now offered by another listing of the same page are withdrawn here;
+     * the others are kept and marked as no longer confirmed. Nothing is deleted.
+     */
+    @Transactional
+    public boolean listingVanished(UUID documentId, List<LocalDate> datesElsewhere) {
+        var row = db.sql("SELECT p.id, p.publication_status FROM tour_package p WHERE p.source_document_id = ?")
+                .param(documentId).query().listOfRows();
+        if (row.isEmpty()) return false;
+        UUID packageId = (UUID) row.getFirst().get("id");
+        var departures = db.sql("SELECT d.id, d.departure_date, d.source_presence FROM tour_departure d JOIN package_variant v "
+                        + "ON v.id = d.variant_id WHERE v.package_id = ? AND d.departure_date >= ? AND d.source_presence = 'CONFIRMED_IN_LATEST'")
+                .params(packageId, java.sql.Date.valueOf(LocalDate.now(clock))).query().listOfRows();
+        if (departures.isEmpty()) return false;
+        for (var d : departures) {
+            LocalDate date = ((java.sql.Date) d.get("departure_date")).toLocalDate();
+            db.sql("UPDATE tour_departure SET source_presence = ? WHERE id = ?")
+                    .params(datesElsewhere.contains(date) ? "WITHDRAWN_BY_SOURCE" : "NOT_IN_LATEST_RETAINED", d.get("id")).update();
+        }
+        review("LISTING_GONE", "S2", packageId, null, "gone:" + packageId, "The listing is no longer on the operator's site");
+        if ("PUBLISHED".equals(row.getFirst().get("publication_status"))) makePublic(packageId, "system");
+        return true;
     }
 
     /** Human approval of a package from a source on probation. */
@@ -232,6 +270,7 @@ public class Publisher {
                 FROM package_variant v
                 JOIN tour_departure d ON d.variant_id = v.id AND d.departure_status NOT IN ('CANCELLED','SOLD_OUT') AND d.source_presence <> 'WITHDRAWN_BY_SOURCE'
                 LEFT JOIN fare_option f ON f.variant_id = v.id AND f.publication_state = 'PUBLISHED'
+                    AND (f.departure_id IS NULL OR f.departure_id = d.id)
                 WHERE v.package_id = ?""").param(packageId).update();
         db.sql("INSERT INTO audit_log (id, actor, action, entity_type, entity_id) VALUES (?, ?, 'PUBLISH', 'tour_package', ?)")
                 .params(UUID.randomUUID(), actor, packageId).update();

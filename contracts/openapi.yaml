@@ -77,6 +77,7 @@ components:
         taxStatus: { type: string }
         transportFareStatus: { type: string }
         comparable: { type: boolean }
+        departureDate: { type: string, format: date, description: "Set when the price applies to this departure only" }
         sourceText: { type: string }
     Departure:
       type: object

@@ -49,7 +49,7 @@ class RevisionApplier {
         LocalDate today = LocalDate.now(clock);
         // Same Drive file id = same document lineage = full replacement. A manual re-upload proves no such thing.
         String sourceType = db.sql("SELECT type FROM source WHERE id = ?").param(in.sourceId()).query(String.class).single();
-        String coverage = sourceType.startsWith("GOOGLE_DRIVE") && !newDates.isEmpty() ? "FULL_REPLACEMENT" : "UNKNOWN";
+        String coverage = (sourceType.startsWith("GOOGLE_DRIVE") || sourceType.equals("WEBSITE")) && !newDates.isEmpty() ? "FULL_REPLACEMENT" : "UNKNOWN";
         String newText = squash(n.evidence().stream().map(Normalised.Evidence::quote).filter(q -> q != null).reduce("", (a, b) -> a + " " + b));
 
         var oldDates = db.sql("SELECT departure_date, source_presence FROM tour_departure WHERE variant_id = ? AND departure_date >= ?")
@@ -157,16 +157,21 @@ class RevisionApplier {
 
     private void applyFares(UUID variantId, List<Normalised.Fare> newFares, Normalised n, String newText,
                             List<Change> changes, List<String[]> reviews) {
-        var old = db.sql("SELECT id, passenger_type, occupancy, age_min, age_max, amount_minor, tax_status, transport_fare_status, source_text "
-                        + "FROM fare_option WHERE variant_id = ? AND publication_state = 'PUBLISHED'").param(variantId).query().listOfRows();
+        var old = db.sql("SELECT f.id, f.passenger_type, f.occupancy, f.age_min, f.age_max, f.amount_minor, f.tax_status, "
+                        + "f.transport_fare_status, f.source_text, d.departure_date FROM fare_option f "
+                        + "LEFT JOIN tour_departure d ON d.id = f.departure_id WHERE f.variant_id = ? AND f.publication_state = 'PUBLISHED'")
+                .param(variantId).query().listOfRows();
         var matched = new ArrayList<String>();
         for (var row : old) {
-            String key = row.get("passenger_type") + "|" + row.get("occupancy") + "|" + row.get("age_min") + "-" + row.get("age_max") + "|PER_PERSON";
+            var day = (java.sql.Date) row.get("departure_date");
+            if (day != null && day.toLocalDate().isBefore(LocalDate.now(clock))) continue; // past fares are history
+            String key = row.get("passenger_type") + "|" + row.get("occupancy") + "|" + row.get("age_min") + "-" + row.get("age_max") + "|PER_PERSON"
+                    + (day == null ? "" : "|" + day.toLocalDate());
             long before = (Long) row.get("amount_minor");
             var now = newFares.stream().filter(f -> f.key().equals(key)).findFirst().orElse(null);
             if (now == null) {
                 // Keep it only if the very same price line is still in the new version.
-                if (newText.contains(squash((String) row.get("source_text")))) continue;
+                if (day == null && newText.contains(squash((String) row.get("source_text")))) continue;
                 retire((UUID) row.get("id"), "WITHHELD");
                 changes.add(new Change("REMOVE", "fare " + key, Long.toString(before), null, "APPLIED"));
                 reviews.add(new String[] {"FARE_GONE", "S2", key, "Published fare " + key + " is not in the new version"});

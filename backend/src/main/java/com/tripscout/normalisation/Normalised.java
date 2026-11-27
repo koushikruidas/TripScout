@@ -22,9 +22,12 @@ public record Normalised(
     public record Departure(LocalDate date, Evidence evidence) {}
 
     public record Fare(String passengerType, String occupancy, Integer ageMin, Integer ageMax, String seatBasis,
-                       long amountMinor, String taxStatus, String transportStatus, Evidence evidence) {
+                       long amountMinor, String taxStatus, String transportStatus, Evidence evidence,
+                       LocalDate departureDate) {
+        /** Identity of a fare across versions; a fare tied to one departure includes its date. */
         public String key() {
-            return passengerType + "|" + occupancy + "|" + ageMin + "-" + ageMax + "|PER_PERSON";
+            return passengerType + "|" + occupancy + "|" + ageMin + "-" + ageMax + "|PER_PERSON"
+                    + (departureDate == null ? "" : "|" + departureDate);
         }
 
         public boolean comparable() {

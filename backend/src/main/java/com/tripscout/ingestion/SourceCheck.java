@@ -23,7 +23,15 @@ public class SourceCheck {
     private final Drive drive;
     private final IngestService ingest;
 
-    SourceCheck(JdbcClient db, Drive drive, IngestService ingest) {
+    private final KunduSpecialImporter kundu;
+    private final DiscoverIndiaImporter discoverIndia;
+    private final WebPages web;
+
+    SourceCheck(JdbcClient db, Drive drive, IngestService ingest, KunduSpecialImporter kundu, WebPages web,
+                DiscoverIndiaImporter discoverIndia) {
+        this.discoverIndia = discoverIndia;
+        this.kundu = kundu;
+        this.web = web;
         this.db = db;
         this.drive = drive;
         this.ingest = ingest;
@@ -84,6 +92,30 @@ public class SourceCheck {
                     newFiles++;
                     review("NEW_FILE_IN_SOURCE", "S3", "newfile:" + file.id(), file.name() + " (file id " + file.id() + ")");
                 }
+            }
+        }
+        var websites = db.sql("SELECT locator FROM source WHERE type = 'WEBSITE' AND trust_mode IN ('PROBATION','ON')")
+                .query(String.class).list();
+        if (websites.contains(KunduSpecialSite.BASE)) {
+            try {
+                var result = kundu.run(web);
+                unchanged += result.unchanged();
+                processed += result.processed();
+            } catch (Exception e) {
+                failed++;
+                log.error("Kundu Special import FAILED: {}", e.getMessage());
+                review("SOURCE_UNREACHABLE", "S1", "source:kundu-special", "Website import failed: " + e.getMessage());
+            }
+        }
+        if (websites.contains(DiscoverIndiaImporter.BASE)) {
+            try {
+                var result = discoverIndia.run(web);
+                unchanged += result.unchanged();
+                processed += result.processed();
+            } catch (Exception e) {
+                failed++;
+                log.error("Discover India import FAILED: {}", e.getMessage());
+                review("SOURCE_UNREACHABLE", "S1", "source:discover-india", "Programme import failed: " + e.getMessage());
             }
         }
         var summary = new Summary(unchanged, processed, missing, newFiles, failed);

@@ -16,6 +16,8 @@ import org.springframework.stereotype.Component;
  *   --command=ingest-drive --operator="Dolphin Travels" --folder=<id> --file-id=<id> [--file-id=...]
  *   --command=ingest-files --operator="Dolphin Travels" --file=<pdf> [--file=...]
  *   --command=check-sources        (the nightly check, run now)
+ *   --command=import-kundu-special [--from=<captureDir>]
+ *   --command=import-discover-india [--from=<pdf>]
  *   --command=reviews                                   (list open items)
  *   --command=review --id=<id> --action=resolve|dismiss|accept-price
  *   --command=reprocess --document="<file name>"        (re-apply rules; no Drive or model call)
@@ -28,9 +30,16 @@ class Commands implements ApplicationRunner {
     private final Drive drive;
     private final SourceCheck sourceCheck;
     private final Reviews reviews;
+    private final KunduSpecialImporter kundu;
+    private final WebPages web;
+    private final DiscoverIndiaImporter discoverIndia;
     private final Publisher publisher;
 
-    Commands(IngestService ingest, Drive drive, Publisher publisher, SourceCheck sourceCheck, Reviews reviews) {
+    Commands(IngestService ingest, Drive drive, Publisher publisher, SourceCheck sourceCheck, Reviews reviews,
+             KunduSpecialImporter kundu, WebPages web, DiscoverIndiaImporter discoverIndia) {
+        this.discoverIndia = discoverIndia;
+        this.kundu = kundu;
+        this.web = web;
         this.reviews = reviews;
         this.sourceCheck = sourceCheck;
         this.ingest = ingest;
@@ -57,6 +66,11 @@ class Commands implements ApplicationRunner {
                 }
             }
             case "check-sources" -> sourceCheck.checkAll();
+            case "import-kundu-special" -> kundu.run(args.containsOption("from") ? captured(Path.of(one(args, "from"))) : web);
+            case "import-discover-india" -> {
+                if (args.containsOption("from")) discoverIndia.run(Files.readAllBytes(Path.of(one(args, "from"))));
+                else discoverIndia.run(web);
+            }
             case "reprocess" -> {
                 for (String name : args.getOptionValues("document")) report(() -> ingest.reprocess(name), name);
             }
@@ -74,6 +88,15 @@ class Commands implements ApplicationRunner {
             }
             default -> throw new IllegalArgumentException("Unknown command: " + command);
         }
+    }
+
+    /** Pages saved earlier (see fixtures/captures), so that rules can be re-tried without asking the site again. */
+    private static WebPages captured(Path dir) {
+        return url -> {
+            String path = url.replaceFirst("^https://[^/]+/", "").replaceAll("/$", "");
+            String file = path.startsWith("tour/") ? "tour--" + path.substring(5) : path.equals("rules-and-regulations") ? "rules" : path;
+            return Files.readString(dir.resolve(file + ".html"));
+        };
     }
 
     private interface Task {

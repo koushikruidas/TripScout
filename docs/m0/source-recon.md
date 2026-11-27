@@ -19,3 +19,5 @@ A single, polite, read-only fetch of a few pages from each source. The goal was 
 - **Q1 (resolved)**: Kundu Tour & Travels (kundutouristservice.com) is confirmed in scope. Bharat Tirtha Darshan is not needed for now.
 - **Q2**: Darshan: do they also publish brochures (PDF or Drive) with dates and prices?
 - **Q3**: The Drive PoC needs a **Google Cloud API key** with the Drive API enabled (restricted to the Drive API). Please create one and put it in `.env` as `GOOGLE_DRIVE_API_KEY=` (gitignored); don't paste it in chat.
+
+**2026-11-27, product owner:** Darshan Travels and Tours is **left out** (itineraries only, no dates). Thrillophilia is not used: marketplace, and its copyright policy forbids reuse without written consent.

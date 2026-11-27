@@ -58,3 +58,16 @@ batches:
         captures:
           - { url: "https://kundutouristservice.com/destination.php", file: kundu-ts-destination.html }
           - { url: "https://kundutouristservice.com/tour.php?tour=48", file: kts-tour48.html }
+  - id: batch-3-kundu-special
+    status: CAPTURED
+    captured_at: 2026-11-27
+    operator: kundu-special
+    note: "Named pages only: /tours/, its linked /tour/* pages, /date-of-journey/, /rules-and-regulations/. See docs/m0/kundu-special.md"
+    capture_dir: fixtures/captures/kundu-special
+  - id: batch-4-discover-india
+    status: CAPTURED
+    captured_at: 2026-11-27
+    operator: discover-india-tourism
+    note: "Approved by product owner. One multi-tour PDF."
+    documents:
+      - { name: "tour-program-2026-27.pdf", url: "https://discoverindiatourism.co.in/download/tour-program-2026-27.pdf", sha256: "405b91d676883471053ef3b31b723a75b88575e0d5b4b10db1875203a4bd5cbb" }

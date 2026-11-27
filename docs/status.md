@@ -33,3 +33,12 @@ Hiding missing dates follows the blueprint; the design disagrees (R10, still ope
 - Kundu Special schedule page (captured copy): 58 departures, 16 tours, date + days + fare parse without an LLM; 8 rows state no rail/air inclusion. **No "per person" or occupancy statement**, so current rules would publish none of its fares (see R2).
 - Dolphin phone numbers include a compound form ("033-2227-8968/0412") that needs splitting rules before click-to-call.
 - Prompt v0 let the model reword itinerary text; the verbatim check rejected it. Prompt v1 requires verbatim copying.
+
+## Kundu Special importer (added 2026-11-27)
+`--command=import-kundu-special [--from=fixtures/captures/kundu-special]`; no LLM. Once its source exists, the nightly check re-reads the live site (about 30 requests, 3 s apart). One listing per tour page, length and route; a fare per date (amendment A5); the Date of Journey page is the second check.
+Captured copy: 58 upcoming departures, all matching the schedule page. Listings wait in PROBATION for approval (`--command=approve --slug=...`). Held: Lakshadweep 6-day (page states both 6 and 7 days), Trimbakeshwar (no known destination), Nepal and Bhutan (international). Itineraries that don't run 1..N for the stated length are not shown.
+Not done: child-charge wording isn't exposed in the API; the live fetch path hasn't been run (only captured pages); `reprocess` is PDF-only.
+
+## Discover India Tourism (added 2026-11-27)
+`--command=import-discover-india [--from=<pdf>]`; no LLM. One PDF, many tours, read by page position (amendment A6 for years). 22 tours: 14 awaiting probation approval; 6 held (Vizag-Araku: "5/6 days"; Bhutan, Nepal: international; Two Dham, Gangotri-Yamunotri, Leh: no upcoming dates); 2 skipped (Andaman, Sundarban: not fixed-date). GST not stated, so these fares aren't comparable. No day-by-day itinerary. Dates withheld in Goa, Mumbai, Gujarat, Arunachal where the printed years contradict each other. The PDF address contains "2026-27" and will need updating next season.
+- 2026-11-27: Discover India source approved by the product owner (Goa, Kerala, Kashmir-Vaishnodevi); 14 tours published.

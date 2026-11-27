@@ -72,8 +72,10 @@ public class Reviews {
                 .param(packageId).query(UUID.class).single();
         // A newer version may have supplied this fare since; never show two prices for one basis.
         db.sql("UPDATE fare_option SET publication_state = 'RETIRED' WHERE variant_id = ? AND publication_state = 'PUBLISHED' "
-                        + "AND passenger_type = ? AND occupancy = ? AND age_min IS NOT DISTINCT FROM ? AND age_max IS NOT DISTINCT FROM ?")
-                .params(variantId, fare.passengerType(), fare.occupancy(), fare.ageMin(), fare.ageMax()).update();
+                        + "AND passenger_type = ? AND occupancy = ? AND age_min IS NOT DISTINCT FROM ? AND age_max IS NOT DISTINCT FROM ? "
+                        + "AND departure_id IS NOT DISTINCT FROM (SELECT id FROM tour_departure WHERE variant_id = ? AND departure_date = ?::date)")
+                .params(variantId, fare.passengerType(), fare.occupancy(), fare.ageMin(), fare.ageMax(), variantId,
+                        fare.departureDate() == null ? null : fare.departureDate().toString()).update();
         publisher.insertFare(variantId, fare);
 
         int next = db.sql("SELECT coalesce(max(revision_no), 0) + 1 FROM package_revision WHERE package_id = ?")

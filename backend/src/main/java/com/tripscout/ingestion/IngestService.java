@@ -96,6 +96,7 @@ public class IngestService {
                 WHERE d.name = ? ORDER BY x.created_at DESC LIMIT 1""").param(documentName).query().listOfRows();
         if (row.isEmpty()) throw new IllegalArgumentException("No processed document named " + documentName);
         var r = row.getFirst();
+        if (!((String) r.get("storage_path")).endsWith(".pdf")) throw new IllegalArgumentException("Only PDF documents can be reprocessed");
         List<String> pages = PdfText.pages(Files.readAllBytes(storage.resolve((String) r.get("storage_path"))));
         String rawJson = (String) r.get("raw");
         var outcome = publisher.apply(new Publisher.Input((UUID) r.get("source_id"), (UUID) r.get("operator_id"),

@@ -518,3 +518,9 @@ Fares are per person by occupancy (SINGLE, DOUBLE, TRIPLE). "Single occupancy ch
 
 ### 2026-11-27: A4 departure binding in title lines, amends §5.7(c)
 A date is bound as a departure date if its page labels departures, **or** its quoted line begins with the tour's name and lists at least two dates (e.g. "HYDERABAD - VIZAG TOUR: 20-10/29-10/22-11-2026").
+
+### 2026-11-27: A5 Kundu Special fare basis (operator rule)
+Kundu Special's listed fare is treated as ADULT, DOUBLE (twin sharing), PER_PERSON, with GST excluded. Evidence is the rules page ("all the rooms are Twin sharing", "Booking amount per person", "GST @ 5% will be applicable"), recorded on each fare. It applies only while the rules page contains those sentences. Child prices are not computed from the stated percentages. A fare is published only if the same date, length and amount also appear on their Date of Journey page. Approved by the product owner; the rules page never states the basis literally.
+
+### 2026-11-27: A6 date lists in the Discover India Tourism programme
+Its date lists are in date order and write the year only when it changes; a written year applies to the dates that follow (so "16/03/2027, 26/03, 05/04" is all 2027, unlike the April-December season rule of §5.8). A date that breaks the order is withheld; when a written year breaks it, the earlier dates it contradicts are withheld too. Fares are stated per head by heads in a double room; GST is UNKNOWN unless the tour states it; train fare is excluded per the programme's terms.

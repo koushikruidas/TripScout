@@ -24,7 +24,7 @@ Java 21 + Spring Boot 3 modular monolith (Spring Modulith) · PostgreSQL 16 (`pg
 | # | Question | Proposal (not decided) |
 |---|---|---|
 | R1 | `≈` unconfirmed price / fact state: there is no published-unconfirmed state in the blueprint | Add `source_qualifier` + ACCEPTED_UNCONFIRMED, used for source-hedged prices ("Tentative") only. Vision-only values stay withheld |
-| R2 | `?`: may an amount with an unknown pricing basis be published? | Your call. The blueprint currently withholds it |
+| R2 (for Kundu Special, see blueprint amendment A5) | `?`: may an amount with an unknown pricing basis be published? | Your call. The blueprint currently withholds it |
 | R3 | Which lane, if any, holds packages with only `—` prices? | Your call |
 | R4 | Seat-report stale threshold | 14 days (the design's assumption) |
 | R5 | Does SOLD_OUT decay to "Ask operator" when stale? | Your call |
