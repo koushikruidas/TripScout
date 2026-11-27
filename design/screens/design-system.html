@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TripScout design system v3</title>
+<!-- TripScout v3 reference screen. Static HTML for visual reference only — not production code. See ../DESIGN.md. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#10201E;background:#FFFFFF}
+a{color:#0E4B45;text-decoration:none}a:hover{color:#10201E}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif}
+.bn{font-family:'Anek Bangla','Noto Sans Bengali',sans-serif}
+.bnb{font-family:'Noto Sans Bengali','Anek Bangla',sans-serif;line-height:1.75}
+.m{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+.lab{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#5A6663}
+.wrap{max-width:1280px;margin:0 auto;padding:0 40px;box-sizing:border-box}
+.card{background:#FFFFFF;border:1px solid #E5E8E3;border-radius:18px}
+.sh{box-shadow:0 1px 2px rgba(16,32,30,.05),0 12px 32px -14px rgba(16,32,30,.16)}
+.ph{position:relative;overflow:hidden;background:#EEF1EE;display:block}
+.cap{position:absolute;left:12px;bottom:10px;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:#5A6663;background:rgba(255,255,255,.86);border-radius:6px;padding:4px 7px}
+.pk{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;font:700 13px 'IBM Plex Mono',monospace;box-sizing:border-box;flex:0 0 auto}
+.av{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;border-radius:999px;padding:5px 11px;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;font-weight:600;font-size:15px;box-sizing:border-box}
+.chip{display:inline-flex;align-items:center;border:1px solid #DDE1DB;background:#FFFFFF;border-radius:999px;padding:8px 14px;font-size:14px;color:#10201E}
+.on{background:#0E4B45;border-color:#0E4B45;color:#FFFFFF}
+</style>
+</head>
+<body>
+<div style="width:1440px;height:2000px;box-sizing:border-box;background:#FFFFFF;padding:80px 88px;display:flex;flex-direction:column;gap:64px">
+
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px">
+<div style="display:flex;flex-direction:column;gap:12px"><span class="lab">Design system · v3 · final direction</span>
+<h1 class="d" style="margin:0;font-size:64px;font-weight:800;letter-spacing:-.035em;line-height:1">White, light, unmistakably TripScout.</h1></div>
+<div style="display:flex;align-items:center;gap:12px"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="none" stroke="#F0A630" stroke-width="3.5"/><path d="M10 26h16l-5 5M10 18h24l-5-5" fill="none" stroke="#0E4B45" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="d" style="font-size:28px;font-weight:800">TripScout</span></div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:22px">
+<span class="d" style="font-size:26px;font-weight:600">Colour by area, not by component</span>
+<div style="display:flex;height:56px;border-radius:14px;overflow:hidden;border:1px solid #E5E8E3">
+<div style="flex:78;background:#FFFFFF;display:flex;align-items:center;padding-left:16px" class="m"><span style="font-size:12px">White 78%</span></div>
+<div style="flex:12;background:#F7F8F6;display:flex;align-items:center;padding-left:12px" class="m"><span style="font-size:12px">Mist 12%</span></div>
+<div style="flex:6;background:#0E4B45"></div><div style="flex:2;background:#F0A630"></div><div style="flex:2;background:#A3271F"></div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:16px">
+<div style="display:flex;flex-direction:column;gap:8px"><div style="height:84px;border-radius:14px;background:#FFFFFF;border:1px solid #E5E8E3;"></div><div style="font-size:14px;font-weight:600">Page</div><div class="m" style="font-size:12px;color:#5A6663">#FFFFFF · canvas</div></div><div style="display:flex;flex-direction:column;gap:8px"><div style="height:84px;border-radius:14px;background:#F7F8F6;border:1px solid #E5E8E3;"></div><div style="font-size:14px;font-weight:600">Mist</div><div class="m" style="font-size:12px;color:#5A6663">#F7F8F6 · sections</div></div><div style="display:flex;flex-direction:column;gap:8px"><div style="height:84px;border-radius:14px;background:#E5E8E3;"></div><div style="font-size:14px;font-weight:600">Line</div><div class="m" style="font-size:12px;color:#5A6663">#E5E8E3 · borders</div></div><div style="display:flex;flex-direction:column;gap:8px"><div style="height:84px;border-radius:14px;background:#5A6663;"></div><div style="font-size:14px;font-weight:600">Muted</div><div class="m" style="font-size:12px;color:#5A6663">#5A6663 · secondary text</div></div><div style="display:flex;flex-direction:column;gap:8px"><div style="height:84px;border-radius:14px;background:#10201E;"></div><div style="font-size:14px;font-weight:600">Ink</div><div class="m" style="font-size:12px;color:#5A6663">#10201E · text</div></div><div style="display:flex;flex-direction:column;gap:8px"><div style="height:84px;border-radius:14px;background:#0E4B45;"></div><div style="font-size:14px;font-weight:600">Hooghly</div><div class="m" style="font-size:12px;color:#5A6663">#0E4B45 · brand · action</div></div><div style="display:flex;flex-direction:column;gap:8px"><div style="height:84px;border-radius:14px;background:#F0A630;"></div><div style="font-size:14px;font-weight:600">Marigold</div><div class="m" style="font-size:12px;color:#5A6663">#F0A630 · accent, sparingly</div></div><div style="display:flex;flex-direction:column;gap:8px"><div style="height:84px;border-radius:14px;background:#A3271F;"></div><div style="font-size:14px;font-weight:600">Signal red</div><div class="m" style="font-size:12px;color:#5A6663">#A3271F · cancel · critical</div></div>
+</div>
+<span style="font-size:15px;color:#3C4846">No coloured page sections and no dark bands. Green is for actions and "comparable"; marigold only marks something to notice, never a background larger than a chip.</span>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px">
+<div style="display:flex;flex-direction:column;gap:14px"><span class="lab">Surface 0 · flat</span><div style="height:150px;border-radius:18px;background:#F7F8F6;padding:20px;box-sizing:border-box;font-size:14px;color:#3C4846">Mist panel, no border. Filters, secondary info.</div><span class="m" style="font-size:12px;color:#5A6663">bg #F7F8F6 · radius 18</span></div>
+<div style="display:flex;flex-direction:column;gap:14px"><span class="lab">Surface 1 · card</span><div class="card" style="height:150px;padding:20px;box-sizing:border-box;font-size:14px;color:#3C4846">White card, 1px line. Tour cards, tables.</div><span class="m" style="font-size:12px;color:#5A6663">1px #E5E8E3 · radius 18 · no shadow</span></div>
+<div style="display:flex;flex-direction:column;gap:14px"><span class="lab">Surface 2 · raised</span><div class="card sh" style="height:150px;padding:20px;box-sizing:border-box;font-size:14px;color:#3C4846">Search bar, contact card, compare tray. One per view.</div><span class="m" style="font-size:12px;color:#5A6663">0 1 2 / 0 12 32 −14 · ink 5–16%</span></div>
+</div>
+
+<div style="display:grid;grid-template-columns:1.4fr 1fr;gap:28px">
+<div style="display:flex;flex-direction:column;gap:18px">
+<span class="d" style="font-size:26px;font-weight:600">Price labels travellers can read</span>
+<div class="card" style="padding:8px 22px">
+<div style="display:grid;grid-template-columns:210px 1fr 110px;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid #EEF0EC"><span style="display:flex;flex-direction:column;gap:4px"><span style="display:flex;align-items:center;gap:10px"><span class="pk" style="background:#0E4B45;color:#FFFFFF;width:22px;height:22px;font-size:13px">=</span><span class="m" style="font-size:24px;font-weight:600;letter-spacing:-.02em;color:#10201E;">₹48,900</span></span><span style="font-size:12px;color:#0E4B45">Same basis — compare directly</span></span><span style="font-size:14px;color:#3C4846">Per adult, twin room, GST and travel from Kolkata included.</span><span class="m" style="font-size:11px;color:#0E4B45">RANKED</span></div>
+<div style="display:grid;grid-template-columns:210px 1fr 110px;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid #EEF0EC"><span style="display:flex;flex-direction:column;gap:4px"><span style="display:flex;align-items:center;gap:10px"><span class="pk" style="border:1.5px solid #5A6663;color:#3C4846;width:22px;height:22px;font-size:13px">≠</span><span class="m" style="font-size:24px;font-weight:600;letter-spacing:-.02em;color:#3C4846;">₹37,600</span></span><span style="font-size:12px;color:#3C4846">Includes different things</span></span><span style="font-size:14px;color:#3C4846">Real price, but e.g. GST extra or train instead of flight — listed beside it.</span><span class="m" style="font-size:11px;color:#5A6663">OWN LANE</span></div>
+<div style="display:grid;grid-template-columns:210px 1fr 110px;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid #EEF0EC"><span style="display:flex;flex-direction:column;gap:4px"><span style="display:flex;align-items:center;gap:10px"><span class="pk" style="border:1.5px dashed #8A5200;color:#8A5200;width:22px;height:22px;font-size:13px">≈</span><span class="m" style="font-size:24px;font-weight:500;letter-spacing:-.02em;color:#8A5200;text-decoration:underline dashed #C9A36A;text-underline-offset:6px;">₹53,025</span></span><span style="font-size:12px;color:#8A5200">Brochure price · not confirmed</span></span><span style="font-size:14px;color:#3C4846">Printed in the brochure; operator hasn't confirmed it.</span><span class="m" style="font-size:11px;color:#8A5200">NEVER RANKED</span></div>
+<div style="display:grid;grid-template-columns:210px 1fr 110px;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid #EEF0EC"><span style="display:flex;flex-direction:column;gap:4px"><span style="display:flex;align-items:center;gap:10px"><span class="pk" style="border:1.5px dotted #8A9592;color:#5A6663;width:22px;height:22px;font-size:13px">?</span><span class="m" style="font-size:24px;font-weight:500;letter-spacing:-.02em;color:#5A6663;">₹41,000</span></span><span style="font-size:12px;color:#5A6663">Price basis unclear</span></span><span style="font-size:14px;color:#3C4846">We can't tell if it's per person or which room sharing.</span><span class="m" style="font-size:11px;color:#5A6663">NEVER RANKED</span></div>
+<div style="display:grid;grid-template-columns:210px 1fr 110px;gap:16px;align-items:center;padding:16px 0"><span style="display:flex;flex-direction:column;gap:4px"><span style="display:flex;align-items:center;gap:10px"><span class="pk" style="background:#E5E8E3;color:#5A6663;width:22px;height:22px;font-size:13px">—</span><span class="m" style="font-size:24px;font-weight:500;letter-spacing:-.02em;color:#5A6663;">—</span></span><span style="font-size:12px;color:#5A6663">Not available</span></span><span style="font-size:14px;color:#3C4846">Sold out or cancelled — no "from" price is shown.</span><span class="m" style="font-size:11px;color:#5A6663">HIDDEN</span></div>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:18px">
+<span class="d" style="font-size:26px;font-weight:600">Availability words</span>
+<div class="card" style="padding:22px;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;flex-direction:column;gap:6px"><span class="av" style="background:#EEF4F2;color:#0E4B45"><span style="width:7px;height:7px;border-radius:50%;background:#0E4B45"></span>Seats reported · 24 Nov</span><span style="font-size:13px;color:#3C4846">What the operator told us, on that date.</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span class="av" style="background:#FFF7E8;color:#8A5200"><span style="width:7px;height:7px;border-radius:50%;background:#F0A630"></span>6 seats reported · 24 Nov</span><span style="font-size:13px;color:#3C4846">A count only when the operator gave one.</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span class="av" style="border:1px solid #DDE1DB;color:#3C4846">Ask operator</span><span style="font-size:13px;color:#3C4846">Unknown, or old enough to need rechecking.</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span class="av" style="background:#EEF0EC;color:#3C4846">Sold out · reported 20 Nov</span><span style="font-size:13px;color:#3C4846">Only when the operator says so.</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span class="av" style="background:#FCF1EF;color:#A3271F">Cancelled · operator confirmed 20 Nov</span><span style="font-size:13px;color:#3C4846">Only with explicit evidence.</span></div>
+<span class="m" style="font-size:11px;color:#5A6663;border-top:1px solid #EEF0EC;padding-top:14px">NO LIVE INVENTORY · NEVER "AVAILABLE NOW"</span>
+</div>
+</div>
+</div>
+
+<div style="display:grid;grid-template-columns:1.4fr 1fr;gap:28px">
+<div style="display:flex;flex-direction:column;gap:18px">
+<span class="d" style="font-size:26px;font-weight:600">Photography</span>
+<div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;height:220px"><span class="ph" style="border-radius:28px;height:220px"><svg viewBox="0 0 120 60" width="72" height="36" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)" aria-hidden="true"><path d="M0 58 L30 24 L46 40 L70 10 L100 44 L120 30 L120 60 L0 60Z" fill="#DCE2DD"/><circle cx="96" cy="14" r="7" fill="#F2D9A8"/></svg><span class="cap">PHOTO · 21:9 hero · rounded 28</span></span><span class="ph" style="border-radius:18px;height:220px"><svg viewBox="0 0 120 60" width="72" height="36" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)" aria-hidden="true"><path d="M0 58 L30 24 L46 40 L70 10 L100 44 L120 30 L120 60 L0 60Z" fill="#DCE2DD"/><circle cx="96" cy="14" r="7" fill="#F2D9A8"/></svg><span class="cap">PHOTO · 4:5 card</span></span><span class="ph" style="border-radius:18px;height:220px"><svg viewBox="0 0 120 60" width="72" height="36" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)" aria-hidden="true"><path d="M0 58 L30 24 L46 40 L70 10 L100 44 L120 30 L120 60 L0 60Z" fill="#DCE2DD"/><circle cx="96" cy="14" r="7" fill="#F2D9A8"/></svg><span class="cap">PHOTO · 3:2 gallery</span></span></div>
+<span style="font-size:14px;color:#3C4846">Photos sit inset on white with rounded corners. Text goes beside or below the photo, not on it — except the hero headline, on a soft lower scrim. One colour grade: natural, slightly warm, no filters.</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:18px">
+<span class="d" style="font-size:26px;font-weight:600">Spacing &amp; shape</span>
+<div class="card" style="padding:22px;display:flex;flex-direction:column;gap:12px">
+<div class="m" style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#5A6663">space</span><span>4 8 12 16 24 32 48 64 96</span></div>
+<div class="m" style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#5A6663">section gap</span><span>96 desktop · 48 mobile</span></div>
+<div class="m" style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#5A6663">radius</span><span>12 control · 18 card · 28 hero</span></div>
+<div class="m" style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#5A6663">border</span><span>1px #E5E8E3 · 2px only for focus</span></div>
+<div class="m" style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#5A6663">touch</span><span>48 min · 56 primary</span></div>
+<div class="m" style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#5A6663">বাংলা</span><span>+1px · line-height 1.75</span></div>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,120 @@
+openapi: 3.0.3
+info:
+  title: TripScout public API
+  version: 1.0.0
+  description: Single source of truth for the API contract. Server interfaces and client types are generated from this file.
+paths:
+  /api/v1/public/search:
+    get:
+      tags: [Public]
+      operationId: search
+      parameters:
+        - { name: destination, in: query, schema: { type: string, maxLength: 80 }, description: "Place name or alias (English, Bengali or Banglish)" }
+        - { name: month, in: query, schema: { type: string, pattern: '^\d{4}-\d{2}$' } }
+        - { name: maxPrice, in: query, schema: { type: integer, minimum: 0 }, description: Whole rupees; compares comparable fares only }
+        - { name: sort, in: query, schema: { type: string, enum: [PRICE, DEPARTURE], default: DEPARTURE } }
+      responses:
+        '200':
+          description: Matching published packages
+          content: { application/json: { schema: { $ref: '#/components/schemas/SearchResult' } } }
+  /api/v1/public/packages/{slug}:
+    get:
+      tags: [Public]
+      operationId: getPackage
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Package detail
+          content: { application/json: { schema: { $ref: '#/components/schemas/PackageDetail' } } }
+        '404': { description: Not found or not published }
+components:
+  schemas:
+    Money:
+      type: object
+      required: [amountMinor, currency]
+      properties:
+        amountMinor: { type: integer, format: int64 }
+        currency: { type: string }
+    CardOffer:
+      type: object
+      required: [price, basisCode, departureId, departureDate]
+      properties:
+        price: { $ref: '#/components/schemas/Money' }
+        basisCode: { type: string }
+        departureId: { type: string, format: uuid }
+        departureDate: { type: string, format: date }
+    SearchItem:
+      type: object
+      required: [slug, name, operatorName, durationDays, upcomingDepartureCount, verificationStatus]
+      properties:
+        slug: { type: string }
+        name: { type: string }
+        operatorName: { type: string }
+        destination: { type: string }
+        durationDays: { type: integer }
+        upcomingDepartureCount: { type: integer }
+        nextDepartureDate: { type: string, format: date }
+        cardOffer: { $ref: '#/components/schemas/CardOffer' }
+        verificationStatus: { type: string }
+    SearchResult:
+      type: object
+      required: [items, totalItems]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/SearchItem' } }
+        totalItems: { type: integer }
+    Fare:
+      type: object
+      required: [passengerType, occupancy, pricingBasis, price, taxStatus, transportFareStatus, comparable]
+      properties:
+        passengerType: { type: string }
+        occupancy: { type: string }
+        ageMin: { type: integer }
+        ageMax: { type: integer }
+        seatBasis: { type: string }
+        pricingBasis: { type: string }
+        price: { $ref: '#/components/schemas/Money' }
+        taxStatus: { type: string }
+        transportFareStatus: { type: string }
+        comparable: { type: boolean }
+        sourceText: { type: string }
+    Departure:
+      type: object
+      required: [id, date, status]
+      properties:
+        id: { type: string, format: uuid }
+        date: { type: string, format: date }
+        status: { type: string }
+        sourcePresence: { type: string, description: "CONFIRMED_IN_LATEST or NOT_IN_LATEST_RETAINED (confirm with operator)" }
+        lastVerifiedAt: { type: string, format: date-time }
+    ItineraryDay:
+      type: object
+      required: [day, description]
+      properties:
+        day: { type: integer }
+        description: { type: string }
+        nightStay: { type: string }
+    Contact:
+      type: object
+      required: [type, value]
+      properties:
+        type: { type: string }
+        value: { type: string }
+    PackageDetail:
+      type: object
+      required: [slug, name, operatorName, durationDays, verificationStatus, itineraryStatus, departures, fares, itinerary, inclusions, exclusions, contacts]
+      properties:
+        slug: { type: string }
+        name: { type: string }
+        operatorName: { type: string }
+        destination: { type: string }
+        durationDays: { type: integer }
+        durationNights: { type: integer }
+        verificationStatus: { type: string }
+        itineraryStatus: { type: string }
+        departures: { type: array, items: { $ref: '#/components/schemas/Departure' } }
+        fares: { type: array, items: { $ref: '#/components/schemas/Fare' } }
+        itinerary: { type: array, items: { $ref: '#/components/schemas/ItineraryDay' } }
+        inclusions: { type: array, items: { type: string } }
+        exclusions: { type: array, items: { type: string } }
+        contacts: { type: array, items: { $ref: '#/components/schemas/Contact' } }

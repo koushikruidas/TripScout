@@ -1,0 +1,318 @@
+{
+ "type": "object",
+ "properties": {
+  "operator_name": {
+   "type": "object",
+   "properties": {
+    "value": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "page": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "quote": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "value",
+    "page",
+    "quote"
+   ],
+   "additionalProperties": false
+  },
+  "package_title": {
+   "type": "object",
+   "properties": {
+    "value": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "page": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "quote": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "value",
+    "page",
+    "quote"
+   ],
+   "additionalProperties": false
+  },
+  "season": {
+   "type": "object",
+   "properties": {
+    "value": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "page": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "quote": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "value",
+    "page",
+    "quote"
+   ],
+   "additionalProperties": false
+  },
+  "stated_days": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "stated_nights": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "phones": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "email": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "website": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "departures": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "raw": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer"
+     },
+     "quote": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "raw",
+     "page",
+     "quote"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "pricing_basis_heading": {
+   "type": "object",
+   "properties": {
+    "value": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "page": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "quote": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "value",
+    "page",
+    "quote"
+   ],
+   "additionalProperties": false
+  },
+  "fares": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "amount_inr": {
+      "type": "integer"
+     },
+     "passenger_type": {
+      "type": "string",
+      "enum": [
+       "ADULT",
+       "CHILD",
+       "INFANT",
+       "UNSTATED"
+      ]
+     },
+     "age_min": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "age_max": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "occupancy": {
+      "type": "string",
+      "enum": [
+       "SINGLE",
+       "DOUBLE",
+       "TRIPLE",
+       "QUAD",
+       "SHARING",
+       "NO_BED",
+       "UNKNOWN"
+      ]
+     },
+     "seat_or_bed_note": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "transport_fare": {
+      "type": "string",
+      "enum": [
+       "INCLUDED",
+       "EXCLUDED",
+       "UNKNOWN"
+      ]
+     },
+     "tax": {
+      "type": "string",
+      "enum": [
+       "INCLUDED",
+       "EXCLUDED",
+       "UNKNOWN"
+      ]
+     },
+     "page": {
+      "type": "integer"
+     },
+     "quote": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "amount_inr",
+     "passenger_type",
+     "age_min",
+     "age_max",
+     "occupancy",
+     "seat_or_bed_note",
+     "transport_fare",
+     "tax",
+     "page",
+     "quote"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "itinerary": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "day": {
+      "type": "integer"
+     },
+     "night_stay": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "program": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "day",
+     "night_stay",
+     "program",
+     "page"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "inclusions": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "exclusions": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  }
+ },
+ "required": [
+  "operator_name",
+  "package_title",
+  "season",
+  "stated_days",
+  "stated_nights",
+  "phones",
+  "email",
+  "website",
+  "departures",
+  "pricing_basis_heading",
+  "fares",
+  "itinerary",
+  "inclusions",
+  "exclusions"
+ ],
+ "additionalProperties": false
+}

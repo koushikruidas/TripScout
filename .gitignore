@@ -1,0 +1,9 @@
+.DS_Store
+*.zip
+.env
+.env.*
+fixtures/captures/
+fixtures/brochures/
+fixtures/extractions/
+data/
+backend/target/

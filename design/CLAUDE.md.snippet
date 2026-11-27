@@ -1,0 +1,16 @@
+## Design (TripScout v3)
+
+The approved UI design lives in `design/`. Follow it for all front-end work.
+
+- `design/DESIGN.md` is the source of truth for layout, components, wording and product rules. Read the relevant section before building or changing any screen.
+- Use the tokens in `design/tokens/` (`tokens.css` CSS variables, or `tailwind.preset.js`). Do not hard-code new colours, font sizes, radii or shadows; add a token if something is missing.
+- `design/screens/**.html` are static visual references. Match them visually, but build real reusable components. Don't copy their inline styles.
+- Non-negotiable product rules (DESIGN.md §1). Never weaken them for visual reasons:
+  - No live inventory: seat info is "Seats reported · {date}" / "Ask operator" / "Sold out · reported {date}" / "Cancelled · operator confirmed {date}".
+  - Every price carries a price-class badge (= ≠ ≈ ? —). Only "=" (same basis) prices are ranked or called "lowest".
+  - A departure missing from the latest brochure is never auto-cancelled (Missing → Confirmation required → Confirmed cancelled with evidence).
+  - Critical validation failures block publishing in Studio, with no override.
+  - TripScout takes no bookings or payments; the primary action is contacting the operator (Call + WhatsApp).
+  - Never claim the directory lists every tour; use "participating operators" / "listed tours".
+- English and Bengali are both first-class: `lang="bn"`, Anek Bangla / Noto Sans Bengali, line-height ≥ 1.7, and no truncated Bengali buttons.
+- Touch targets ≥ 48px; nothing essential may depend on hover.

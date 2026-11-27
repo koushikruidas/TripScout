@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TripScout search results v3</title>
+<!-- TripScout v3 reference screen. Static HTML for visual reference only — not production code. See ../DESIGN.md. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#10201E;background:#FFFFFF}
+a{color:#0E4B45;text-decoration:none}a:hover{color:#10201E}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif}
+.bn{font-family:'Anek Bangla','Noto Sans Bengali',sans-serif}
+.bnb{font-family:'Noto Sans Bengali','Anek Bangla',sans-serif;line-height:1.75}
+.m{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+.lab{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#5A6663}
+.wrap{max-width:1280px;margin:0 auto;padding:0 40px;box-sizing:border-box}
+.card{background:#FFFFFF;border:1px solid #E5E8E3;border-radius:18px}
+.sh{box-shadow:0 1px 2px rgba(16,32,30,.05),0 12px 32px -14px rgba(16,32,30,.16)}
+.ph{position:relative;overflow:hidden;background:#EEF1EE;display:block}
+.cap{position:absolute;left:12px;bottom:10px;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:#5A6663;background:rgba(255,255,255,.86);border-radius:6px;padding:4px 7px}
+.pk{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;font:700 13px 'IBM Plex Mono',monospace;box-sizing:border-box;flex:0 0 auto}
+.av{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;border-radius:999px;padding:5px 11px;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;font-weight:600;font-size:15px;box-sizing:border-box}
+.chip{display:inline-flex;align-items:center;border:1px solid #DDE1DB;background:#FFFFFF;border-radius:999px;padding:8px 14px;font-size:14px;color:#10201E}
+.on{background:#0E4B45;border-color:#0E4B45;color:#FFFFFF}
+</style>
+</head>
+<body>
+<div style="background:#FFFFFF">
+<header style="background:#FFFFFF;border-bottom:1px solid #EEF0EC">
+<div class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-top:18px;padding-bottom:18px">
+<a href="home.html" style="display:flex;align-items:center;gap:10px;color:#10201E"><svg width="30" height="30" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="none" stroke="#F0A630" stroke-width="3.5"/><path d="M10 26h16l-5 5M10 18h24l-5-5" fill="none" stroke="#0E4B45" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="d" style="font-size:23px;font-weight:800;letter-spacing:-.02em">TripScout</span></a>
+<nav style="display:flex;gap:30px;font-size:15px;font-weight:500;flex-wrap:wrap"><a href="search.html" style="color:#0E4B45;font-weight:600;">Find tours</a><a href="destination.html" style="color:#10201E;">Destinations</a><a href="search.html" style="color:#10201E;">Leaving soon</a><a href="#" style="color:#10201E;">How we check</a></nav>
+<div style="display:flex;gap:10px;align-items:center">
+<div style="display:flex;background:#F4F6F3;border-radius:999px;padding:3px"><button style="border:0;background:#FFFFFF;color:#10201E;border-radius:999px;padding:7px 14px;font:600 13px Inter;box-shadow:0 1px 2px rgba(16,32,30,.08)">EN</button><button class="bn" style="border:0;background:transparent;color:#3C4846;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600">বাংলা</button></div>
+<a href="search.html" class="chip" style="font-weight:600">Compare · 3</a>
+</div></div></header>
+<div class="wrap" style="padding-top:28px;padding-bottom:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+<span class="chip on" style="padding:7px 12px;font-size:13px">Kashmir</span><span class="chip" style="padding:7px 12px;font-size:13px">From Kolkata</span><span class="chip" style="padding:7px 12px;font-size:13px">Mar – Apr 2027</span><span class="chip" style="padding:7px 12px;font-size:13px">Up to ₹50,000</span><span class="chip" style="padding:7px 12px;font-size:13px">2 adults</span><a href="#" style="font-size:14px;font-weight:600;margin-left:8px">Edit search</a>
+</div>
+
+<div class="wrap" style="padding-top:20px;display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start">
+<aside style="flex:1 1 250px;max-width:270px;background:#F7F8F6;border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:24px;box-sizing:border-box">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="d" style="font-size:20px;font-weight:600">Filters</span><a href="#" style="font-size:13px">Clear</a></div>
+<div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:13px;font-weight:600">Month</span><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip" style="padding:7px 12px;font-size:13px">Feb</span><span class="chip on" style="padding:7px 12px;font-size:13px">Mar</span><span class="chip on" style="padding:7px 12px;font-size:13px">Apr</span><span class="chip" style="padding:7px 12px;font-size:13px">May</span></div></div>
+<div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:13px;font-weight:600">Nights</span><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip" style="padding:7px 12px;font-size:13px">Up to 5</span><span class="chip on" style="padding:7px 12px;font-size:13px">6–8</span><span class="chip" style="padding:7px 12px;font-size:13px">9–12</span></div></div>
+<div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:13px;font-weight:600">Getting there</span><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip" style="padding:7px 12px;font-size:13px">Flight</span><span class="chip" style="padding:7px 12px;font-size:13px">Train</span><span class="chip on" style="padding:7px 12px;font-size:13px">Either</span></div></div>
+<div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:13px;font-weight:600">Meals</span><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip" style="padding:7px 12px;font-size:13px">Breakfast + dinner</span><span class="chip" style="padding:7px 12px;font-size:13px">All meals</span><span class="chip" style="padding:7px 12px;font-size:13px">Veg</span></div></div>
+<div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:13px;font-weight:600">Operator</span>
+<label style="display:flex;gap:10px;align-items:center;font-size:14px;min-height:32px"><input type="checkbox" checked style="width:18px;height:18px;accent-color:#0E4B45">Himalaya Bhraman<span class="m" style="margin-left:auto;font-size:12px;color:#5A6663">6</span></label>
+<label style="display:flex;gap:10px;align-items:center;font-size:14px;min-height:32px"><input type="checkbox" checked style="width:18px;height:18px;accent-color:#0E4B45">Pathik Group Tours<span class="m" style="margin-left:auto;font-size:12px;color:#5A6663">4</span></label>
+<label style="display:flex;gap:10px;align-items:center;font-size:14px;min-height:32px"><input type="checkbox" checked style="width:18px;height:18px;accent-color:#0E4B45">Ganga Holidays<span class="m" style="margin-left:auto;font-size:12px;color:#5A6663">3</span></label>
+<label style="display:flex;gap:10px;align-items:center;font-size:14px;min-height:32px"><input type="checkbox" checked style="width:18px;height:18px;accent-color:#0E4B45">Nirjan Yatra<span class="m" style="margin-left:auto;font-size:12px;color:#5A6663">2</span></label></div>
+<div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:13px;font-weight:600">Style</span><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip" style="padding:7px 12px;font-size:13px">Snow</span><span class="chip" style="padding:7px 12px;font-size:13px">Pilgrimage</span><span class="chip" style="padding:7px 12px;font-size:13px">Easy-paced</span></div></div>
+</aside>
+
+<main style="flex:999 1 700px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+<div style="display:flex;flex-direction:column;gap:6px"><h1 class="d" style="margin:0;font-size:44px;font-weight:800;letter-spacing:-.03em">15 Kashmir tours</h1><span style="font-size:14px;color:#5A6663">From 4 participating operators · illustrative listings</span></div>
+<label style="display:flex;align-items:center;gap:10px;font-size:14px">Sort <select style="border:1px solid #DDE1DB;border-radius:12px;padding:12px 14px;font:600 14px Inter;background:#FFFFFF;color:#10201E"><option>Lowest comparable price</option></select></label>
+</div>
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;border:1px solid #E5E8E3;border-radius:14px;font-size:14px">
+<span style="color:#5A6663">Comparing on</span><span style="font-weight:600">per adult · twin room · GST included · travel from Kolkata</span><a href="#" style="margin-left:auto;font-weight:600">Change</a><a href="#" style="font-weight:600;color:#5A6663">What do the symbols mean?</a>
+</div>
+
+<div style="display:flex;align-items:center;gap:14px;padding-top:12px;flex-wrap:wrap"><span class="pk" style="background:#0E4B45;color:#FFFFFF;width:30px;height:30px;font-size:18px">=</span><span class="d" style="font-size:22px;font-weight:600">Same basis</span><span style="font-size:14px;color:#5A6663">8 tours · ranked by price, lowest first</span></div>
+<article class="card" style="padding:16px;display:flex;gap:24px;flex-wrap:wrap;align-items:stretch">
+<a href="tour.html" style="flex:0 0 230px;position:relative"><span class="ph" style="border-radius:14px;height:100%;min-height:190px"><svg viewBox="0 0 120 60" width="72" height="36" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)" aria-hidden="true"><path d="M0 58 L30 24 L46 40 L70 10 L100 44 L120 30 L120 60 L0 60Z" fill="#DCE2DD"/><circle cx="96" cy="14" r="7" fill="#F2D9A8"/></svg><span class="cap">PHOTO · Gulmarg meadow</span></span><span class="m" style="position:absolute;left:10px;top:10px;background:#FFFFFF;color:#8A5200;font-size:11px;font-weight:600;border-radius:6px;padding:4px 8px">LOWEST ON SAME BASIS</span></a>
+<div style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:10px;padding:6px 0">
+<span style="font-size:13px;color:#5A6663">Pathik Group Tours · <span class="m" style="font-size:12px">checked 22 Nov</span></span>
+<a href="tour.html" class="d" style="font-size:25px;font-weight:600;color:#10201E;letter-spacing:-.01em">Kashmir Valley Classic</a>
+<span style="font-size:14px;color:#3C4846">7 nights · Srinagar, Gulmarg, Pahalgam · flight</span>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto"><span class="av" style="background:#EEF4F2;color:#0E4B45"><span style="width:7px;height:7px;border-radius:50%;background:#0E4B45"></span>Seats reported · 22 Nov</span><span class="av" style="background:#FFF7E8;color:#8A5200"><span style="width:7px;height:7px;border-radius:50%;background:#F0A630"></span>3 seats reported · 22 Nov</span></div>
+</div>
+<div style="flex:0 0 230px;display:flex;flex-direction:column;gap:12px;justify-content:space-between;padding:6px 8px 6px 24px;border-left:1px solid #EEF0EC">
+<span style="display:flex;flex-direction:column;gap:4px"><span style="display:flex;align-items:center;gap:10px"><span class="pk" style="background:#0E4B45;color:#FFFFFF;width:22px;height:22px;font-size:13px">=</span><span class="m" style="font-size:28px;font-weight:600;letter-spacing:-.02em;color:#10201E;">₹44,200</span></span><span style="font-size:12px;color:#0E4B45">Same basis — compare directly</span></span>
+<div style="display:flex;flex-direction:column;gap:8px"><a href="tour.html" class="btn" style="background:#0E4B45;color:#FFFFFF">View tour</a>
+<label style="display:flex;gap:8px;align-items:center;justify-content:center;font-size:14px;min-height:36px"><input type="checkbox" checked style="width:18px;height:18px;accent-color:#0E4B45"> Compare</label></div>
+</div></article>
+<article class="card" style="padding:16px;display:flex;gap:24px;flex-wrap:wrap;align-items:stretch">
+<a href="tour.html" style="flex:0 0 230px;position:relative"><span class="ph" style="border-radius:14px;height:100%;min-height:190px"><svg viewBox="0 0 120 60" width="72" height="36" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)" aria-hidden="true"><path d="M0 58 L30 24 L46 40 L70 10 L100 44 L120 30 L120 60 L0 60Z" fill="#DCE2DD"/><circle cx="96" cy="14" r="7" fill="#F2D9A8"/></svg><span class="cap">PHOTO · Dal Lake houseboats</span></span></a>
+<div style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:10px;padding:6px 0">
+<span style="font-size:13px;color:#5A6663">Himalaya Bhraman · <span class="m" style="font-size:12px">checked 24 Nov</span></span>
+<a href="tour.html" class="d" style="font-size:25px;font-weight:600;color:#10201E;letter-spacing:-.01em">Kashmir Tulip Special</a>
+<span style="font-size:14px;color:#3C4846">8 nights · Srinagar, Gulmarg, Pahalgam, Sonmarg · flight</span>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto"><span class="av" style="background:#EEF4F2;color:#0E4B45"><span style="width:7px;height:7px;border-radius:50%;background:#0E4B45"></span>Seats reported · 24 Nov</span><span class="av" style="background:#EEF0EC;color:#3C4846">Sold out · reported 20 Nov</span></div>
+</div>
+<div style="flex:0 0 230px;display:flex;flex-direction:column;gap:12px;justify-content:space-between;padding:6px 8px 6px 24px;border-left:1px solid #EEF0EC">
+<span style="display:flex;flex-direction:column;gap:4px"><span style="display:flex;align-items:center;gap:10px"><span class="pk" style="background:#0E4B45;color:#FFFFFF;width:22px;height:22px;font-size:13px">=</span><span class="m" style="font-size:28px;font-weight:600;letter-spacing:-.02em;color:#10201E;">₹48,900</span></span><span style="font-size:12px;color:#0E4B45">Same basis — compare directly</span></span>
+<div style="display:flex;flex-direction:column;gap:8px"><a href="tour.html" class="btn" style="background:#0E4B45;color:#FFFFFF">View tour</a>
+<label style="display:flex;gap:8px;align-items:center;justify-content:center;font-size:14px;min-height:36px"><input type="checkbox" checked style="width:18px;height:18px;accent-color:#0E4B45"> Compare</label></div>
+</div></article>
+
+<div style="border-top:1px solid #E5E8E3;margin-top:12px"></div>
+<div style="display:flex;align-items:center;gap:14px;padding-top:12px;flex-wrap:wrap"><span class="pk" style="border:1.5px solid #5A6663;color:#3C4846;width:30px;height:30px;font-size:18px">≠</span><span class="d" style="font-size:22px;font-weight:600">Includes different things</span><span style="font-size:14px;color:#5A6663">4 tours · real prices, but not ranked against the list above</span></div>
+<article class="card" style="padding:16px;display:flex;gap:24px;flex-wrap:wrap;align-items:stretch">
+<a href="tour.html" style="flex:0 0 230px;position:relative"><span class="ph" style="border-radius:14px;height:100%;min-height:190px"><svg viewBox="0 0 120 60" width="72" height="36" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)" aria-hidden="true"><path d="M0 58 L30 24 L46 40 L70 10 L100 44 L120 30 L120 60 L0 60Z" fill="#DCE2DD"/><circle cx="96" cy="14" r="7" fill="#F2D9A8"/></svg><span class="cap">PHOTO · Group boarding at Howrah</span></span></a>
+<div style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:10px;padding:6px 0">
+<span style="font-size:13px;color:#5A6663">Ganga Holidays · <span class="m" style="font-size:12px">checked 22 Nov</span></span>
+<a href="tour.html" class="d" style="font-size:25px;font-weight:600;color:#10201E;letter-spacing:-.01em">Bhuswarga Kashmir by Train</a>
+<span style="font-size:14px;color:#3C4846">10 nights · Howrah to Jammu by train, then Srinagar</span>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto"><span class="av" style="background:#EEF4F2;color:#0E4B45"><span style="width:7px;height:7px;border-radius:50%;background:#0E4B45"></span>Seats reported · 22 Nov</span><span class="av" style="background:#FCF1EF;color:#A3271F">Cancelled · operator confirmed 20 Nov</span></div>
+</div>
+<div style="flex:0 0 230px;display:flex;flex-direction:column;gap:12px;justify-content:space-between;padding:6px 8px 6px 24px;border-left:1px solid #EEF0EC">
+<span style="display:flex;flex-direction:column;gap:4px"><span style="display:flex;align-items:center;gap:10px"><span class="pk" style="border:1.5px solid #5A6663;color:#3C4846;width:22px;height:22px;font-size:13px">≠</span><span class="m" style="font-size:28px;font-weight:600;letter-spacing:-.02em;color:#3C4846;">₹37,600</span></span><span style="font-size:12px;color:#3C4846">Includes different things</span></span><span style="font-size:12px;color:#8A5200;display:flex;align-items:center;gap:6px"><span style="width:6px;height:6px;border-radius:50%;background:#F0A630"></span>GST 5% not included</span><span style="font-size:12px;color:#8A5200;display:flex;align-items:center;gap:6px"><span style="width:6px;height:6px;border-radius:50%;background:#F0A630"></span>Train, not flight</span>
+<div style="display:flex;flex-direction:column;gap:8px"><a href="tour.html" class="btn" style="background:#0E4B45;color:#FFFFFF">View tour</a>
+<label style="display:flex;gap:8px;align-items:center;justify-content:center;font-size:14px;min-height:36px"><input type="checkbox" checked style="width:18px;height:18px;accent-color:#0E4B45"> Compare</label></div>
+</div></article>
+
+<div style="border-top:1px solid #E5E8E3;margin-top:12px"></div>
+<div style="display:flex;align-items:center;gap:14px;padding-top:12px;flex-wrap:wrap"><span class="pk" style="border:1.5px dashed #8A5200;color:#8A5200;width:30px;height:30px;font-size:18px">≈</span><span class="d" style="font-size:22px;font-weight:600">Not confirmed yet</span><span style="font-size:14px;color:#5A6663">3 tours · brochure-only or unclear basis · never ranked</span></div>
+<article class="card" style="padding:16px;display:flex;gap:24px;flex-wrap:wrap;align-items:stretch">
+<a href="tour.html" style="flex:0 0 230px;position:relative"><span class="ph" style="border-radius:14px;height:100%;min-height:190px"><svg viewBox="0 0 120 60" width="72" height="36" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)" aria-hidden="true"><path d="M0 58 L30 24 L46 40 L70 10 L100 44 L120 30 L120 60 L0 60Z" fill="#DCE2DD"/><circle cx="96" cy="14" r="7" fill="#F2D9A8"/></svg><span class="cap">PHOTO · Trail to Vaishno Devi</span></span></a>
+<div style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:10px;padding:6px 0">
+<span style="font-size:13px;color:#5A6663">Nirjan Yatra · <span class="m" style="font-size:12px">brochure dated 02 Nov</span></span>
+<a href="tour.html" class="d" style="font-size:25px;font-weight:600;color:#10201E;letter-spacing:-.01em">Kashmir with Vaishno Devi</a>
+<span style="font-size:14px;color:#3C4846">7 nights · Katra, Srinagar, Gulmarg · flight</span>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto"><span class="av" style="border:1px solid #DDE1DB;color:#3C4846">Ask operator</span></div>
+</div>
+<div style="flex:0 0 230px;display:flex;flex-direction:column;gap:12px;justify-content:space-between;padding:6px 8px 6px 24px;border-left:1px solid #EEF0EC">
+<span style="display:flex;flex-direction:column;gap:4px"><span style="display:flex;align-items:center;gap:10px"><span class="pk" style="border:1.5px dotted #8A9592;color:#5A6663;width:22px;height:22px;font-size:13px">?</span><span class="m" style="font-size:28px;font-weight:500;letter-spacing:-.02em;color:#5A6663;">₹41,000</span></span><span style="font-size:12px;color:#5A6663">Price basis unclear — per person? which room?</span></span>
+<div style="display:flex;flex-direction:column;gap:8px"><a href="tour.html" class="btn" style="background:#0E4B45;color:#FFFFFF">View tour</a>
+<label style="display:flex;gap:8px;align-items:center;justify-content:center;font-size:14px;min-height:36px"><input type="checkbox" checked style="width:18px;height:18px;accent-color:#0E4B45"> Compare</label></div>
+</div></article>
+
+<div class="card sh" style="padding:24px;display:flex;flex-direction:column;gap:16px;margin-top:12px">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px"><span class="d" style="font-size:22px;font-weight:600">Side by side · 3 tours</span><a href="tour.html" class="btn" style="background:#0E4B45;color:#FFFFFF">Open comparison</a></div>
+<div style="overflow-x:auto"><table style="width:100%;min-width:680px;border-collapse:collapse;font-size:14px">
+<tr style="font-size:12px;color:#5A6663"><td style="padding:8px 0;width:20%"></td><td style="font-weight:600">Valley Classic</td><td style="font-weight:600">Tulip Special</td><td style="font-weight:600">By Train</td></tr>
+<tr style="border-top:1px solid #EEF0EC"><td style="padding:14px 0;color:#5A6663">Price</td><td class="m"><span style="display:flex;align-items:center;gap:8px"><span class="pk" style="background:#0E4B45;color:#FFFFFF;width:20px;height:20px;font-size:12px">=</span>₹44,200 <span style="font-family:Inter;font-size:12px;color:#8A5200">lowest</span></span></td><td class="m"><span style="display:flex;align-items:center;gap:8px"><span class="pk" style="background:#0E4B45;color:#FFFFFF;width:20px;height:20px;font-size:12px">=</span>₹48,900</span></td><td class="m"><span style="display:flex;align-items:center;gap:8px"><span class="pk" style="border:1.5px solid #5A6663;color:#3C4846;width:20px;height:20px;font-size:12px">≠</span>₹37,600</span></td></tr>
+<tr style="border-top:1px solid #EEF0EC"><td style="padding:14px 0;color:#5A6663">GST</td><td>Included</td><td>Included</td><td><span style="font-size:12px;color:#8A5200;display:flex;align-items:center;gap:6px"><span style="width:6px;height:6px;border-radius:50%;background:#F0A630"></span>Extra 5%</span></td></tr>
+<tr style="border-top:1px solid #EEF0EC"><td style="padding:14px 0;color:#5A6663">Travel</td><td>Flight</td><td>Flight</td><td><span style="font-size:12px;color:#8A5200;display:flex;align-items:center;gap:6px"><span style="width:6px;height:6px;border-radius:50%;background:#F0A630"></span>Train 3AC</span></td></tr>
+<tr style="border-top:1px solid #EEF0EC"><td style="padding:14px 0;color:#5A6663">Nights</td><td>7</td><td>8</td><td>10</td></tr>
+</table></div>
+<span style="font-size:13px;color:#5A6663">"Lowest" is only given among prices on the same basis.</span>
+</div>
+</main>
+</div>
+<footer style="background:#F7F8F6;border-top:1px solid #EEF0EC;margin-top:96px">
+<div class="wrap" style="padding-top:44px;padding-bottom:44px;display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap">
+<div style="display:flex;flex-direction:column;gap:10px;max-width:560px"><span class="d" style="font-size:20px;font-weight:800">TripScout</span><span style="font-size:14px;color:#3C4846;line-height:1.6">A discovery and comparison service — not a booking or payment platform. You contact operators directly. Our directory covers participating operators and may not include every tour in Bengal.</span></div>
+<div style="display:flex;gap:28px;font-size:14px;flex-wrap:wrap;align-items:flex-start"><a href="#">About</a><a href="#">How we check</a><a href="#">Report an error</a><a href="#">Contact</a><a href="#">For operators</a></div>
+</div>
+<div class="wrap" style="padding-bottom:28px"><span class="m" style="font-size:11px;color:#5A6663">ILLUSTRATIVE DESIGN DATA — operators, tours, prices, dates, seat notes and counts are samples, not real offers.</span></div>
+</footer>
+</div>
+</body>
+</html>

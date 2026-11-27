@@ -1,0 +1,60 @@
+# M0 controlled source manifest (blueprint §13). Only entries listed here may be processed.
+# Captured files live in fixtures/captures/ and fixtures/brochures/ (gitignored: operator content).
+version: 1
+batches:
+  - id: batch-0
+    status: CAPTURED            # SELECTED -> CAPTURED -> ANNOTATED -> EVALUATED
+    note: "First 6 Dolphin brochures (D1). Drive fileIds get filled in by the Drive PoC."
+    operator: dolphin-travels
+    source:
+      type: GOOGLE_DRIVE_FOLDER
+      locator: 1kCS_EVyGnAyPurCXJsSSQJzda2ceNKof
+      url: https://drive.google.com/drive/folders/1kCS_EVyGnAyPurCXJsSSQJzda2ceNKof
+      trust_mode: PROBATION
+      selection_mode: ALLOWLIST
+    documents:
+      - { name: "ARUNACHAL PRADESH 2026-27 ( NEW DATE ).pdf", file_id: "11zXdXc73kU8TbxkUNEQvZ3IZsGbd2h5x", sha256: "53d9bccfc73a96d06c13bbfb0d709002d5fc8b5a3ab2571065d66cad1794160e" }
+      - { name: "DOOARS 2026-27.pdf", file_id: "1fkJVOurVWhCJSWV5FC5Lf7n_CDk51g0b", sha256: "a7e87322a5e458bf37bc7b29ec0e12510d67fed499d36d06c2975e49420b28bb" }
+      - { name: "EAST SIKKIM ( SILK ROUTE ) 2026-27.pdf", file_id: "14AazyJFdJBjOtBdfZOuAc8vTGoOXY9Ni", sha256: "484aff11f8ff2fb06f3a47b37b9ff3906f8eeaf31ee690cc1367a446e5da3d86" }
+      - { name: "GUJARAT WITH DIU 2026-27.pdf", file_id: "1iyuq-l-HusPH5O6e5ubo4-wYAZwKvB1A", sha256: "2dab66608e083ede7fa41f1aa57fcdb8e43058ac02daace82f4466d87589b709" }
+      - { name: "Kashmir ( SXR – SXR ) Tour Itinerary 2026-27 ( NEW DATE ).pdf", file_id: "1lLkt43ZBG0RYp5Qn_jy84ipggyshhQx8", sha256: "90e06415c76ab13e8972f7cc99cf040310059a0c6fd18642d60abdee6b71eccc" }
+      - { name: "Kashmir With Vaishnodevi Tour Itinerary 2026-27 ( NEW DATE ).pdf", file_id: "14iGy_5gll2s_voEJ9YCwGnEpJ4StAcdn", sha256: "bf32c1ffd5f061d542a0f21e3499b9c6da76a79055a6aff2594cf59011342230" }
+
+  - id: batch-2-dolphin-rest
+    status: SELECTED
+    note: "Rest of the Dolphin folder, approved by product owner 2026-11-27. Held-out test for rules built on batch-0."
+    operator: dolphin-travels
+    documents:
+      - { name: "03 Jyotirlingam 2026-27 Maharashtra & Goa.pdf", file_id: "1cVBu25ArZk0TwRKXmUCnsse7Ttqw8Jzh", sha256: "8174ab981c10d47efb5d4586e69efa5a3df0abf532342b459653cba505a7140d" }
+      - { name: "AMARNATH YATRA 2026 FINAL REVISED.pdf", file_id: "1r2tT7eVW73zCCSBmNa_1agUfgroThLGz", sha256: "6a1d9da951d5d2a744de8ce12b56fb43790f31686d1bdccedc5c75866a6070e5" }
+      - { name: "Andaman-DELUX Package (2026 - 27)-1 (1).pdf", file_id: "1P1XVW8vF1OSnt-BwebXl2eIbFC2bksiB", sha256: "f3852aad633cabc68de1ddc1f85c84044e64cb15e6885d4f45781e09f6ad28fa" }
+      - { name: "Andaman-PREMIUM Package (2026 - 27)-1.pdf", file_id: "10OylVu9h6vEl4uBUuuMmiCHlW72cq9x8", sha256: "cd931b001ea0a9dcac36a2dd2948d6d2be1a30d4c87fec44e20efe6657500e8f" }
+      - { name: "Ayodhya-varanasi 2026-2027.pdf", file_id: "11ly95yixsRzels6ijrOGQxejcRx6Ynte", sha256: "dede9480d3f9a3b888cd63c85e4169cad3fefb934956ef4f153ce5b3202679bc" }
+      - { name: "Guwahati–Shillong–Kaziranga Tour Itinerary 2026-27.pdf", file_id: "1frbU9TUD6XRtfsOlV-bYfAz34jM9Ec4x", sha256: "34bbe4531e560a91d1c2380fa5cb79da66926725f85aa248c54e7f7669a069a9" }
+      - { name: "Himachal Pradesh  2026-2027 (Amritsar - Dalhousie - Dharamshala - Shimla - Manali).pdf", file_id: "1R9Dgy5azMPXDxP_A9NNWW2hLRV7RPiK1", sha256: "892835f9a12fafcc55b6be44e8ab8f02dd1edb3562dfef506ee63385990f3e51" }
+      - { name: "Hyderabad Vizag Updated 2026-2027.pdf", file_id: "1R18-XcbJ2YMHnn9smeu7GNX814NnF-7i", sha256: "e50b3ce243c1562698eadb6a5add6740ca888d76db1d53cd15cc6d7c7ff3da3a" }
+      - { name: "Karnataka Tour Itinerary 2026-2027.pdf", file_id: "1pYnjemu7oFWbHUjmk7LtSGzWAnj9afuK", sha256: "1dc7ef22cda635efd8a3e9b4b717d61fadf9b522460d7f253c40509f065d236e" }
+
+  - id: batch-1-recon
+    status: RECON_ONLY          # pages fetched once for structure analysis; not yet selected for the golden set
+    captured_at: 2026-11-27
+    entries:
+      - operator: kundu-special
+        source: { type: WEBSITE_LISTING, url: "https://kunduspecial.co.in/tours/" }
+        robots: "allowed (only /wp-admin/ disallowed)"
+        captures:
+          - { url: "https://kunduspecial.co.in/tours/", file: kundu-special-tours.html }
+          - { url: "https://kunduspecial.co.in/date-of-journey/", file: ks-doj.html }
+          - { url: "https://kunduspecial.co.in/tour/kashmir-vaishnodevi/", file: ks-kashmir.html }
+      - operator: darshan-travels
+        source: { type: WEBSITE_LISTING, url: "https://darshantravelsandtours.com/destinations/domestic-tour/" }
+        robots: "allowed"
+        captures:
+          - { url: "https://darshantravelsandtours.com/destinations/domestic-tour/", file: darshan-domestic.html }
+          - { url: "https://darshantravelsandtours.com/trip/gujrat/", file: dt-gujrat.html }
+      - operator: kundu-tour-and-travels   # Siliguri-based, "serving since 1968"; confirmed in scope by product owner 2026-11-27
+        source: { type: WEBSITE_LISTING, url: "https://kundutouristservice.com/destination.php" }
+        robots: "no robots.txt (missing-file response); treated as allowed, crawl politely"
+        captures:
+          - { url: "https://kundutouristservice.com/destination.php", file: kundu-ts-destination.html }
+          - { url: "https://kundutouristservice.com/tour.php?tour=48", file: kts-tour48.html }

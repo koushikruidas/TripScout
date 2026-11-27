@@ -1,0 +1,112 @@
+/* TripScout design tokens v3 — white direction.
+   Source of truth: tokens.json. Fonts: Google Fonts (Bricolage Grotesque, Inter, IBM Plex Mono, Anek Bangla, Noto Sans Bengali). */
+@import url('https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  /* surfaces */
+  --ts-surface-page: #FFFFFF;
+  --ts-surface-mist: #F7F8F6;
+  --ts-surface-subtle: #EEF0EC;
+  --ts-surface-photo: #EEF1EE;
+  /* lines */
+  --ts-line: #E5E8E3;
+  --ts-line-control: #DDE1DB;
+  /* text */
+  --ts-text: #10201E;
+  --ts-text-secondary: #3C4846;
+  --ts-text-muted: #5A6663;
+  --ts-text-disabled: #8A9592;
+  /* brand */
+  --ts-brand: #0E4B45;
+  --ts-brand-tint: #EEF4F2;
+  --ts-accent: #F0A630;
+  --ts-accent-ink: #8A5200;
+  --ts-accent-tint: #FFF7E8;
+  /* status */
+  --ts-critical: #A3271F;
+  --ts-critical-tint: #FCF1EF;
+  --ts-corrected: #2C3870;
+  --ts-corrected-line: #C9CEEA;
+
+  /* type */
+  --ts-font-display: 'Bricolage Grotesque', Inter, sans-serif;
+  --ts-font-body: Inter, system-ui, sans-serif;
+  --ts-font-data: 'IBM Plex Mono', ui-monospace, monospace;
+  --ts-font-bn-display: 'Anek Bangla', 'Noto Sans Bengali', sans-serif;
+  --ts-font-bn-body: 'Noto Sans Bengali', 'Anek Bangla', sans-serif;
+
+  /* space (4-based) */
+  --ts-space-1: 4px;  --ts-space-2: 8px;  --ts-space-3: 12px; --ts-space-4: 16px;
+  --ts-space-5: 24px; --ts-space-6: 32px; --ts-space-7: 48px; --ts-space-8: 64px; --ts-space-9: 96px;
+  --ts-section-gap: 96px;
+  --ts-gutter: 40px;
+  --ts-max: 1280px;
+
+  /* shape */
+  --ts-radius-control: 12px;
+  --ts-radius-card: 18px;
+  --ts-radius-photo: 14px;
+  --ts-radius-hero: 28px;
+  --ts-radius-sheet: 24px;
+  --ts-border: 1px solid var(--ts-line);
+  --ts-border-selected: 2px solid var(--ts-brand);
+  --ts-shadow-raised: 0 1px 2px rgba(16,32,30,.05), 0 12px 32px -14px rgba(16,32,30,.16);
+
+  /* touch & motion */
+  --ts-target: 48px;
+  --ts-target-primary: 56px;
+  --ts-dur-fast: 160ms;
+  --ts-dur: 240ms;
+  --ts-ease: cubic-bezier(.2,.7,.2,1);
+}
+
+@media (max-width: 599px) {
+  :root { --ts-section-gap: 48px; --ts-gutter: 16px; }
+}
+
+html[lang="bn"], .ts-bn { font-family: var(--ts-font-bn-body); line-height: 1.75; }
+
+/* ---- core primitives ---- */
+.ts-card    { background: var(--ts-surface-page); border: var(--ts-border); border-radius: var(--ts-radius-card); }
+.ts-raised  { box-shadow: var(--ts-shadow-raised); }
+.ts-panel   { background: var(--ts-surface-mist); border-radius: var(--ts-radius-card); }
+.ts-data    { font-family: var(--ts-font-data); font-variant-numeric: tabular-nums; }
+.ts-label   { font: 500 11px/1 var(--ts-font-data); letter-spacing: .14em; text-transform: uppercase; color: var(--ts-text-muted); }
+
+.ts-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:var(--ts-target); padding:0 22px;
+          border-radius:var(--ts-radius-control); font:600 15px var(--ts-font-body); border:0; cursor:pointer; }
+.ts-btn--primary   { background: var(--ts-brand); color: #fff; }
+.ts-btn--secondary { background: #fff; color: var(--ts-brand); border: 1.5px solid var(--ts-brand); }
+.ts-btn--quiet     { background: #fff; color: var(--ts-text); border: 1px solid var(--ts-line-control); }
+.ts-btn:focus-visible { outline: 2px solid var(--ts-brand); outline-offset: 2px; }
+
+/* ---- price class badge ---- */
+.ts-pk { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:6px;
+         font:700 13px var(--ts-font-data); box-sizing:border-box; flex:0 0 auto; }
+.ts-pk--comparable  { background: var(--ts-brand); color: #fff; }
+.ts-pk--different   { border: 1.5px solid var(--ts-text-muted); color: var(--ts-text-secondary); }
+.ts-pk--unconfirmed { border: 1.5px dashed var(--ts-accent-ink); color: var(--ts-accent-ink); }
+.ts-pk--unknown     { border: 1.5px dotted var(--ts-text-disabled); color: var(--ts-text-muted); }
+.ts-pk--unavailable { background: var(--ts-line); color: var(--ts-text-muted); }
+
+.ts-amount--unconfirmed { color: var(--ts-accent-ink); font-weight: 500; text-decoration: underline dashed #C9A36A; text-underline-offset: 6px; }
+.ts-amount--unknown     { color: var(--ts-text-muted); font-weight: 500; }
+
+/* ---- availability chip ---- */
+.ts-av { display:inline-flex; align-items:center; gap:6px; font:500 13px var(--ts-font-body); border-radius:999px; padding:5px 11px; white-space:nowrap; }
+.ts-av--reported  { background: var(--ts-brand-tint); color: var(--ts-brand); }
+.ts-av--few       { background: var(--ts-accent-tint); color: var(--ts-accent-ink); }
+.ts-av--ask       { border: 1px solid var(--ts-line-control); color: var(--ts-text-secondary); }
+.ts-av--sold      { background: var(--ts-surface-subtle); color: var(--ts-text-secondary); }
+.ts-av--cancelled { background: var(--ts-critical-tint); color: var(--ts-critical); }
+.ts-av__dot { width:7px; height:7px; border-radius:50%; background: currentColor; }
+.ts-av--few .ts-av__dot { background: var(--ts-accent); }
+
+/* ---- studio fact state pill ---- */
+.ts-fact { display:inline-flex; align-items:center; gap:6px; font:600 11px var(--ts-font-data); letter-spacing:.04em; text-transform:uppercase;
+           border-radius:999px; padding:4px 10px; white-space:nowrap; background:#fff; }
+.ts-fact--confirmed   { color:#0E4B45; border:1px solid #BFD6CF; }
+.ts-fact--corrected   { color:#2C3870; border:1px solid #C9CEEA; }
+.ts-fact--unconfirmed { color:#8A5200; border:1px dashed #C9A36A; }
+.ts-fact--withheld    { color:#3C4846; border:1px solid #D5DAD3; background:#F7F8F6; }
+.ts-fact--rejected    { color:#A3271F; border:1px solid #EBC4BE; }

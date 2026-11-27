@@ -1,0 +1,47 @@
+# TripScout: Decision Register
+
+Quick lookup. The full rationale is in `docs/blueprint-v3.1.md` (Part B) and `docs/design-blueprint-mapping.md`.
+
+## Settled technology (do not reopen)
+Java 21 + Spring Boot 3 modular monolith (Spring Modulith) · PostgreSQL 16 (`pg_trgm` only) + Flyway · OpenAPI-first REST (`contracts/openapi.yaml` is the single source; springdoc generation disabled) with generated TS types · Next.js App Router + TS + Tailwind + shadcn/ui + next-intl, SSR/ISR · S3-compatible storage · Docker Compose + Caddy + Cloudflare · Spring Scheduler + ShedLock · hybrid relational + typed JSONB · TourPackage → PackageVariant → TourDeparture → FareOption · auto-publish by default, exception-based review.
+
+## Blueprint decisions D1–D11 (approved 2026-11-27)
+| # | Decision | Final |
+|---|---|---|
+| D1 | Sources for M0 and the slice | Only the 6 selected Dolphin brochures (Arunachal, Dooars, East Sikkim Silk Route, Gujarat with Diu, Kashmir SXR–SXR, Kashmir with Vaishnodevi), allowlisted by fileId from Drive folder `1kCS_EVyGnAyPurCXJsSSQJzda2ceNKof`. The 30–40 set (≥3 operators) is added only through controlled M0 batches. **Still to confirm: the folder belongs to Dolphin Travels.** |
+| D2 | Itinerary required to publish | **No.** A missing or partial itinerary is shown honestly, never invented |
+| D3 | Departures missing from the newest document | Retain as NOT_IN_LATEST_RETAINED. Withdraw only on a confirmed FULL_REPLACEMENT or an explicit withdrawal *(see R7/R10)* |
+| D4 | Price change on revision | Auto-apply within ±20%. Beyond that, withhold the fare and create a MATERIAL_CHANGE item |
+| D5 | Source trust | New sources start in PROBATION (first 3 packages reviewed) → ON. OFF/TAKEDOWN retained. Public does not mean trusted |
+| D6 | Price ranking across bases | Only comparable fares are ranked *(refined into the design's lanes, see mapping §1)* |
+| D7 | Original brochures | Link to the source only. Private copies kept for provenance, purged on takedown |
+| D8 | Accuracy targets | Provisional. Confirmed or revised in the M0 report, with sample sizes and intervals |
+| D9 | LLM budget | Set after the M0 cost model |
+| D10 | Domain/brand, hosting | **OPEN** |
+| D11 | Google ratings | Deferred to after launch. Only `google_place_id` stored |
+
+## Design ↔ blueprint open items R1–R16 (must be decided before M3/M4; they don't block M0)
+| # | Question | Proposal (not decided) |
+|---|---|---|
+| R1 | `≈` unconfirmed price / fact state: there is no published-unconfirmed state in the blueprint | Add `source_qualifier` + ACCEPTED_UNCONFIRMED, used for source-hedged prices ("Tentative") only. Vision-only values stay withheld |
+| R2 | `?`: may an amount with an unknown pricing basis be published? | Your call. The blueprint currently withholds it |
+| R3 | Which lane, if any, holds packages with only `—` prices? | Your call |
+| R4 | Seat-report stale threshold | 14 days (the design's assumption) |
+| R5 | Does SOLD_OUT decay to "Ask operator" when stale? | Your call |
+| R6 | POSTPONED has no design chip | Show "Ask operator" until a new date is stated |
+| R7 | Missing-from-latest: the design makes it a critical, publish-blocking item; the blueprint makes it non-blocking | Options: (a) design, (b) blueprint, (c) block only that departure's state change |
+| R8 | "Confirmation required" implies operator outreach, but the settled decision is no outreach | Your call: is outreach now in scope? |
+| R9 | What counts as cancellation evidence, and who may attach it (DESIGN Q5)? | Your call |
+| R10 | FULL_REPLACEMENT auto-withdraws (correction #3), but the design never auto-withdraws | Your call |
+| R11 | Can an occupancy header on another page within the same segment bind (as a warning)? | Allow, with a confidence cap |
+| R12 | Scope of "Publishing blocked": unit or package | The scope of the failing gate. Never force-publish |
+| R13 | Compare panel: P1 in the blueprint, present in the design | Your call: move into M4? |
+| R14 | "Saved" mobile tab (P2, no accounts) | Drop for launch, or use device-local storage |
+| R15 | Per-tour photo galleries vs licensed-images-only | Place-based licensed images; sourcing plan needed (DESIGN Q1) |
+| R16 | Default comparison basis "GST incl. · travel from Kolkata" may push most tours into `≠` | Decide after the M0 lane-distribution data |
+
+## Decided during M0 (2026-11-27; evidence in docs/m0/poc-parsing.md)
+| # | Decision |
+|---|---|
+| D12 | If no duration is stated and the day table is complete and numbered 1..N, `duration_days = N`, marked as taken from the itinerary table, with evidence. Nights stay unknown. Otherwise HOLD |
+| D13 | Fares are **per person, by room occupancy**: single, double (two adults sharing a room), triple. In any PER PERSON price list, single, double and triple fares are ADULT unless the line says child (named normalisation rule; widened 2026-11-27, no separate child fares needed). Child fares are separate fare options by age band and bed/seat basis |

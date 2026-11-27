@@ -1,0 +1,25 @@
+spring:
+  jackson:
+    default-property-inclusion: non_null   # the contract has optional, not nullable, fields
+  datasource:
+    url: ${TRIPSCOUT_DB_URL:jdbc:postgresql://127.0.0.1:5433/tripscout}
+    username: ${TRIPSCOUT_DB_USER:tripscout}
+    password: ${TRIPSCOUT_DB_PASSWORD:tripscout-local-only}
+server:
+  address: 127.0.0.1
+  port: 8080
+tripscout:
+  check:
+    enabled: ${TRIPSCOUT_CHECK_ENABLED:true}
+    cron: ${TRIPSCOUT_CHECK_CRON:0 0 2 * * *}     # every night at 02:00 India time
+  llm:
+    provider: ${TRIPSCOUT_LLM_PROVIDER:cli}      # cli | replay
+    model: ${TRIPSCOUT_LLM_MODEL:claude-sonnet-5-5}
+    timeout-seconds: 180
+    replay-dir: ${TRIPSCOUT_REPLAY_DIR:../fixtures/extractions/v0}
+  rules:
+    critical-threshold: 0.90
+    important-threshold: 0.80
+    probation-count: 3
+    price-change-auto-pct: 20
+    bulk-removal-pct: 50
