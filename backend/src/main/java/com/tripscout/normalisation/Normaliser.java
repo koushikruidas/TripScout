@@ -20,6 +20,7 @@ import java.util.regex.Pattern;
 public final class Normaliser {
     private static final Pattern DATE = Pattern.compile("\\s*(\\d{1,2})[-./](\\d{1,2})(?:[-./](20\\d\\d))?\\s*");
     private static final Pattern DAY_MONTH = Pattern.compile("(?<!\\d)\\d{1,2}[-.]\\d{1,2}(?!\\d)");
+    private static final Pattern WRITTEN_DATE = Pattern.compile("(?<!\\d)\\d{1,2}[-./](\\d{1,2})[-./](20\\d\\d)(?!\\d)");
     private static final Pattern SEASON = Pattern.compile("(20\\d\\d)\\s*-\\s*(?:20)?(\\d\\d)\\b");
     private static final Pattern AGE_RANGE = Pattern.compile("(?i)\\b0?(\\d{1,2})\\s*-\\s*(\\d{1,2})\\s*(?:yrs|years)");
     private static final Pattern AGE_BELOW = Pattern.compile("(?i)below\\s*0?(\\d{1,2})\\s*(?:yrs|years)");
@@ -125,7 +126,12 @@ public final class Normaliser {
             int day = Integer.parseInt(m.group(1));
             int month = Integer.parseInt(m.group(2));
             Integer year = m.group(3) == null ? null : Integer.valueOf(m.group(3));
-            if (year == null && seasonStart != null) {
+            // Amendment A7: a year written earlier in the same list carries forward ("22-03-2027, 05-04" is April 2027).
+            Integer carried = year == null ? carriedYear(d, month) : null;
+            if (carried != null) {
+                year = carried;
+                note = "YEAR_CARRIED_FORWARD";
+            } else if (year == null && seasonStart != null) {
                 year = month >= 4 ? seasonStart : seasonStart + 1; // April-December, then January-March
                 note = seasonFromFileName ? "YEAR_FROM_SEASON_IN_FILE_NAME" : "YEAR_FROM_SEASON";
             }
@@ -136,7 +142,7 @@ public final class Normaliser {
             }
             // An explicit year outside the stated season is a contradiction, not something to correct.
             if (date != null && seasonStart != null
-                    && (date.isBefore(LocalDate.of(seasonStart, 4, 1)) || date.isAfter(LocalDate.of(seasonStart + 1, 3, 31)))) {
+                    && (date.isBefore(LocalDate.of(seasonStart, 4, 1)) || date.isAfter(LocalDate.of(seasonStart + 1, 12, 31)))) {
                 date = null;
                 note = "OUTSIDE_SEASON";
             }
@@ -187,6 +193,18 @@ public final class Normaliser {
         record(ev);
         return new Normalised.Fare(passenger, occupancy, min, max, seat, f.amountInr() * 100,
                 taxStatus(f.page()), transportStatus(quote), ev, null);
+    }
+
+    /** The year of the last date written with one before this date in its quoted list, if any. */
+    private static Integer carriedYear(RawExtraction.Departure d, int month) {
+        if (d.quote() == null) return null;
+        var mine = Pattern.compile("(?<![\\d./-])" + Pattern.quote(d.raw().strip()) + "(?![\\d]|[-./]\\d)").matcher(d.quote());
+        if (!mine.find()) return null;
+        var earlier = WRITTEN_DATE.matcher(d.quote().substring(0, mine.start())).results().toList();
+        if (earlier.isEmpty()) return null;
+        var last = earlier.getLast();
+        int year = Integer.parseInt(last.group(2));
+        return month < Integer.parseInt(last.group(1)) ? year + 1 : year;
     }
 
     private boolean titleLineWithDates(String quote) {

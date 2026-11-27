@@ -84,6 +84,15 @@ class NormaliserTest {
     }
 
     @Test
+    void aYearWrittenEarlierInTheListCarriesForward() {
+        String list = "Departure: 28-09, 22-03-2027, 05-04";
+        var raw = new RawExtraction(null, null, new Fact("2026-27", 1, "2026-27"), null, null, List.of(), null, null,
+                List.of(new Departure("28-09", 1, list), new Departure("05-04", 1, list)), null, List.of(), List.of(), List.of(), List.of());
+        assertThat(Normaliser.normalise(raw, List.of("2026-27\n" + list)).departures())
+                .extracting(Normalised.Departure::date).containsExactly(LocalDate.of(2026, 9, 28), LocalDate.of(2027, 4, 5));
+    }
+
+    @Test
     void inventedDateIsRejected() {
         var n = run(List.of(new Departure("01-02", 1, "Date of Departures: 01-02")), List.of(), DAYS);
         assertThat(n.departures()).isEmpty();

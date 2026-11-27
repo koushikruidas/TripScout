@@ -524,3 +524,6 @@ Kundu Special's listed fare is treated as ADULT, DOUBLE (twin sharing), PER_PERS
 
 ### 2026-11-27: A6 date lists in the Discover India Tourism programme
 Its date lists are in date order and write the year only when it changes; a written year applies to the dates that follow (so "16/03/2027, 26/03, 05/04" is all 2027, unlike the April-December season rule of §5.8). A date that breaks the order is withheld; when a written year breaks it, the earlier dates it contradicts are withheld too. Fares are stated per head by heads in a double room; GST is UNKNOWN unless the tour states it; train fare is excluded per the programme's terms.
+
+### 2026-11-27: A7 year carried forward, amends §5.8 for all sources
+A date written without a year takes the year of the last date written with one earlier in the same quoted list (the next year if its month is earlier). Only when there is none does the April-December / January-March season rule apply. Dates up to December of the season's second year are accepted.
