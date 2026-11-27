@@ -1,5 +1,6 @@
 package com.tripscout.ingestion;
 
+import com.tripscout.translation.Translations;
 import net.javacrumbs.shedlock.core.LockProvider;
 import net.javacrumbs.shedlock.provider.jdbctemplate.JdbcTemplateLockProvider;
 import net.javacrumbs.shedlock.spring.annotation.EnableSchedulerLock;
@@ -20,8 +21,10 @@ import org.springframework.scheduling.annotation.Scheduled;
 @ConditionalOnProperty(name = "tripscout.check.enabled", havingValue = "true")
 class NightlyCheck {
     private final SourceCheck check;
+    private final Translations translations;
 
-    NightlyCheck(SourceCheck check) {
+    NightlyCheck(SourceCheck check, Translations translations) {
+        this.translations = translations;
         this.check = check;
     }
 
@@ -34,5 +37,6 @@ class NightlyCheck {
     @SchedulerLock(name = "nightly-source-check")
     void run() {
         check.checkAll();
+        translations.translatePending();
     }
 }

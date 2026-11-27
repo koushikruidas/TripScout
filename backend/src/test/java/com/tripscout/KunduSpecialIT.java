@@ -102,6 +102,14 @@ class KunduSpecialIT {
         assertThat(db.sql("SELECT count(*) FROM review_item WHERE kind = 'REVISION_HELD'").query(Long.class).single()).isEqualTo(1);
         assertThat(offers()).isEqualTo(before);
 
+        // Travel partly included: kept apart from both "included" and "extra", with the operator's wording.
+        db.sql("UPDATE source SET trust_mode = 'ON'").update();
+        importer.run(url -> url.contains("/tour/")
+                ? good.get(url).replace("(Excluding Railfare)", "(Including Kochi Airfare & Excluding Kolkata Airfare)") : good.get(url));
+        assertThat(db.sql("SELECT DISTINCT transport_fare_status || ' | ' || transport_note FROM fare_option WHERE publication_state = 'PUBLISHED'")
+                .query(String.class).list()).containsExactly("PARTIALLY_INCLUDED | Including Kochi Airfare & Excluding Kolkata Airfare");
+        importer.run(good);
+
         // The rules page stops saying rooms are twin sharing: prices lose their basis and are withdrawn.
         importer.run(site(List.of(a, dearer, d), List.of(a, dearer, d), "<p>GST @ 5% applies</p>"));
         assertThat(offers()).containsExactly("2027-01-10 -", "2027-02-20 -", "2027-03-10 -");

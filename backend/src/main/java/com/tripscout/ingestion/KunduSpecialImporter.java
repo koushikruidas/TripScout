@@ -15,6 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
@@ -30,6 +31,7 @@ import org.springframework.stereotype.Service;
 public class KunduSpecialImporter {
     private static final Logger log = LoggerFactory.getLogger(KunduSpecialImporter.class);
     private static final String PARSER = "kundu-special-1";
+    private static final Pattern PARTIAL_WORDS = Pattern.compile("(?i)\\((including[^()]*excluding[^()]*)\\)");
     private static final Pattern ROUTE_DAYS = Pattern.compile("(?i)Nights?\\s*/\\s*(\\d{1,2})\\s*Days"); // a total, not "Mysore (3 Days)"
 
     public record Summary(int listings, int unchanged, int processed, int vanished, int departures, int notOnSchedule) {}
@@ -123,10 +125,14 @@ public class KunduSpecialImporter {
                     note, 1, d.quote() + (basis ? " || rules: " + rules.twinSharing() : ""), true, onSchedule && basis);
             evidence.add(fare);
             String route = d.route().toLowerCase().replaceAll("[^a-z]", "");
-            String transport = route.matches(".*excluding(air|rail).*") ? "EXCLUDED"
-                    : route.matches(".*including(air|rail).*") ? "INCLUDED" : "UNKNOWN";
+            boolean excludes = route.matches(".*excluding[a-z]*?(air|rail).*");
+            boolean includes = route.matches(".*including[a-z]*?(air|rail).*");
+            // "Including Goa - Agatti airfare & excluding Kolkata - Goa airfare": part in, part extra, in their words.
+            String transport = includes && excludes ? "PARTIALLY_INCLUDED" : excludes ? "EXCLUDED" : includes ? "INCLUDED" : "UNKNOWN";
+            Matcher words = PARTIAL_WORDS.matcher(d.route());
+            String transportNote = transport.equals("PARTIALLY_INCLUDED") && words.find() ? words.group(1).strip() : null;
             fares.add(new Normalised.Fare("ADULT", "DOUBLE", null, null, null, d.fareInr() * 100,
-                    rules.gst() != null ? "EXCLUDED" : "UNKNOWN", transport, fare, d.date()));
+                    rules.gst() != null ? "EXCLUDED" : "UNKNOWN", transport, fare, d.date(), transportNote));
         }
         // Shown only when it runs day 1..N for the stated N; some blocks carry two itineraries back to back.
         boolean consistent = first.itinerary().size() == first.days()

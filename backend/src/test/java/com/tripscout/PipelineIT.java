@@ -61,6 +61,20 @@ class PipelineIT {
             return Clock.fixed(Instant.parse("2026-11-27T06:00:00Z"), ZoneId.of("Asia/Kolkata"));
         }
 
+        /** Marks text as translated and keeps its numbers, except for one line where it drops them. */
+        @Bean
+        com.tripscout.translation.TranslationClient fakeTranslator() {
+            return new com.tripscout.translation.TranslationClient() {
+                public List<String> toBengali(List<String> texts) {
+                    return texts.stream().map(t -> t.equals("All meals") ? "বাংলা 99999" : "বাংলা " + t).toList();
+                }
+
+                public String modelId() {
+                    return "fake";
+                }
+            };
+        }
+
         /** Stands in for the model: reports what the synthetic page says. */
         @Bean
         LlmExtractionClient fakeModel(ObjectMapper json) {
@@ -94,6 +108,7 @@ class PipelineIT {
     }
 
     @Autowired IngestService ingest;
+    @Autowired com.tripscout.translation.Translations translations;
     @Autowired Publisher publisher;
     @Autowired JdbcClient db;
     @Autowired MockMvc mvc;
@@ -173,10 +188,32 @@ class PipelineIT {
                     .andExpect(jsonPath("$.totalItems").value(1))
                     .andExpect(jsonPath("$.items[0].cardOffer.departureDate").value("2027-03-22"));
         }
+        // A tour in East Sikkim is also found under Sikkim.
+        mvc.perform(get("/api/v1/public/search").param("destination", "sikkim")).andExpect(jsonPath("$.totalItems").value(1));
+        // With a month selected, the card shows only that month's date and price.
+        mvc.perform(get("/api/v1/public/search").param("destination", "kashmir").param("month", "2027-03"))
+                .andExpect(openApi().isValid(CONTRACT))
+                .andExpect(jsonPath("$.items[0].twinPrice.departureDate").value("2027-03-22"))
+                .andExpect(jsonPath("$.items[0].nextTwinPrice.departureDate").value("2027-03-22"));
         // Month and budget must hold on the same departure and fare.
         mvc.perform(get("/api/v1/public/search").param("month", "2026-12").param("maxPrice", "21000").param("sort", "PRICE"))
                 .andExpect(jsonPath("$.totalItems").value(2))
                 .andExpect(jsonPath("$.items[0].cardOffer.price.amountMinor").value(1650000));
+
+        mvc.perform(get("/api/v1/public/destinations")).andExpect(openApi().isValid(CONTRACT))
+                .andExpect(jsonPath("$[0].tourCount").value(1));
+        mvc.perform(get("/api/v1/public/operators")).andExpect(openApi().isValid(CONTRACT))
+                .andExpect(jsonPath("$[0].slug").value("test-travels"));
+
+        var summary = translations.translatePending();
+        assertThat(summary.translated()).isPositive();
+        assertThat(summary.remaining()).isZero();
+        mvc.perform(get("/api/v1/public/packages/" + first.slug()).param("locale", "bn")).andExpect(openApi().isValid(CONTRACT))
+                .andExpect(jsonPath("$.name").value("বাংলা Kashmir Tour"))
+                .andExpect(jsonPath("$.itinerary[0].description").value("বাংলা Leave the city."))
+                .andExpect(jsonPath("$.places[0].name").value("কাশ্মীর"))
+                .andExpect(jsonPath("$.fares[0].price.amountMinor").value(3100000));
+        mvc.perform(get("/api/v1/public/packages/" + first.slug())).andExpect(jsonPath("$.name").value("Kashmir Tour"));
 
         assertThat(count("revision_evidence")).isPositive();
         assertThatThrownBy(() -> db.sql("DELETE FROM field_evidence").update()).hasMessageContaining("append-only");

@@ -9,20 +9,45 @@ paths:
       tags: [Public]
       operationId: search
       parameters:
+        - { name: locale, in: query, schema: { type: string, enum: [en, bn], default: en }, description: Bengali where a checked translation exists }
         - { name: destination, in: query, schema: { type: string, maxLength: 80 }, description: "Place name or alias (English, Bengali or Banglish)" }
         - { name: month, in: query, schema: { type: string, pattern: '^\d{4}-\d{2}$' } }
+        - { name: operator, in: query, schema: { type: string, maxLength: 80 }, description: Operator slug }
+        - { name: minDays, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: maxDays, in: query, schema: { type: integer, minimum: 1 } }
         - { name: maxPrice, in: query, schema: { type: integer, minimum: 0 }, description: Whole rupees; compares comparable fares only }
         - { name: sort, in: query, schema: { type: string, enum: [PRICE, DEPARTURE], default: DEPARTURE } }
       responses:
         '200':
           description: Matching published packages
           content: { application/json: { schema: { $ref: '#/components/schemas/SearchResult' } } }
+  /api/v1/public/destinations:
+    get:
+      tags: [Public]
+      operationId: listDestinations
+      parameters:
+        - { name: locale, in: query, schema: { type: string, enum: [en, bn], default: en }, description: Bengali where a checked translation exists }
+      responses:
+        '200':
+          description: Places that have published tours with upcoming departures
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Destination' } } } }
+  /api/v1/public/operators:
+    get:
+      tags: [Public]
+      operationId: listOperators
+      parameters:
+        - { name: locale, in: query, schema: { type: string, enum: [en, bn], default: en }, description: Bengali where a checked translation exists }
+      responses:
+        '200':
+          description: Operators with published tours
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Operator' } } } }
   /api/v1/public/packages/{slug}:
     get:
       tags: [Public]
       operationId: getPackage
       parameters:
         - { name: slug, in: path, required: true, schema: { type: string } }
+        - { name: locale, in: query, schema: { type: string, enum: [en, bn], default: en }, description: Bengali where a checked translation exists }
       responses:
         '200':
           description: Package detail
@@ -30,6 +55,50 @@ paths:
         '404': { description: Not found or not published }
 components:
   schemas:
+    PlaceRef:
+      type: object
+      required: [slug, name]
+      properties:
+        slug: { type: string }
+        name: { type: string }
+        nameBn: { type: string }
+    MonthCount:
+      type: object
+      required: [month, departures]
+      properties:
+        month: { type: string }
+        departures: { type: integer }
+    Destination:
+      type: object
+      required: [slug, name, tourCount, departureCount, months]
+      properties:
+        slug: { type: string }
+        name: { type: string }
+        nameBn: { type: string }
+        tourCount: { type: integer }
+        departureCount: { type: integer }
+        aliases: { type: array, items: { type: string }, description: "Other spellings and languages, for type-ahead" }
+        months: { type: array, items: { $ref: '#/components/schemas/MonthCount' } }
+    Operator:
+      type: object
+      required: [slug, name, tourCount, contacts]
+      properties:
+        slug: { type: string }
+        name: { type: string }
+        tourCount: { type: integer }
+        lastCheckedAt: { type: string, format: date-time }
+        contacts: { type: array, items: { $ref: '#/components/schemas/Contact' } }
+        sourceUrls: { type: array, items: { type: string } }
+    TwinPrice:
+      type: object
+      description: Lowest upcoming adult price on twin sharing, whatever it includes
+      required: [price, taxStatus, transportFareStatus, departureDate]
+      properties:
+        price: { $ref: '#/components/schemas/Money' }
+        taxStatus: { type: string }
+        transportFareStatus: { type: string }
+        transportNote: { type: string, description: "Operator wording when travel is partly included" }
+        departureDate: { type: string, format: date }
     Money:
       type: object
       required: [amountMinor, currency]
@@ -56,6 +125,13 @@ components:
         upcomingDepartureCount: { type: integer }
         nextDepartureDate: { type: string, format: date }
         cardOffer: { $ref: '#/components/schemas/CardOffer' }
+        twinPrice: { $ref: '#/components/schemas/TwinPrice' }
+        nextTwinPrice: { $ref: '#/components/schemas/TwinPrice' }
+        operatorSlug: { type: string }
+        durationNights: { type: integer }
+        places: { type: array, items: { $ref: '#/components/schemas/PlaceRef' } }
+        departures: { type: array, items: { $ref: '#/components/schemas/Departure' } }
+        lastCheckedAt: { type: string, format: date-time }
         verificationStatus: { type: string }
     SearchResult:
       type: object
@@ -77,6 +153,7 @@ components:
         taxStatus: { type: string }
         transportFareStatus: { type: string }
         comparable: { type: boolean }
+        transportNote: { type: string }
         departureDate: { type: string, format: date, description: "Set when the price applies to this departure only" }
         sourceText: { type: string }
     Departure:
@@ -111,6 +188,10 @@ components:
         destination: { type: string }
         durationDays: { type: integer }
         durationNights: { type: integer }
+        operatorSlug: { type: string }
+        sourceUrl: { type: string }
+        lastCheckedAt: { type: string, format: date-time }
+        places: { type: array, items: { $ref: '#/components/schemas/PlaceRef' } }
         verificationStatus: { type: string }
         itineraryStatus: { type: string }
         departures: { type: array, items: { $ref: '#/components/schemas/Departure' } }

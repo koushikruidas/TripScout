@@ -192,7 +192,7 @@ public final class Normaliser {
                 FieldClass.CRITICAL, Long.toString(f.amountInr() * 100), note, f.page(), f.quote(), verified, bound);
         record(ev);
         return new Normalised.Fare(passenger, occupancy, min, max, seat, f.amountInr() * 100,
-                taxStatus(f.page()), transportStatus(quote), ev, null);
+                taxStatus(f.page()), transportStatus(quote), ev, null, null);
     }
 
     /** The year of the last date written with one before this date in its quoted list, if any. */

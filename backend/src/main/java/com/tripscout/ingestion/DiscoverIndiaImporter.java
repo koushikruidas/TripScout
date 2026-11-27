@@ -78,7 +78,7 @@ public class DiscoverIndiaImporter {
                     FieldClass.CRITICAL, Long.toString(f.amountInr() * 100), "HEADS_IN_DOUBLE_ROOM", page, f.line(), true, true);
             evidence.add(e);
             fares.add(new Normalised.Fare(f.passengerType(), f.occupancy(), f.ageMin(), f.ageMax(), null, f.amountInr() * 100,
-                    tour.gstExtra() ? "EXCLUDED" : "UNKNOWN", transport, e, null));
+                    tour.gstExtra() ? "EXCLUDED" : "UNKNOWN", transport, e, null, null));
         }
         var contacts = programme.phones().stream().map(p -> new Normalised.Contact("PHONE", p)).collect(Collectors.toList());
         if (programme.email() != null) contacts.add(new Normalised.Contact("EMAIL", programme.email()));

@@ -42,3 +42,18 @@ Not done: child-charge wording isn't exposed in the API; the live fetch path has
 ## Discover India Tourism (added 2026-11-27)
 `--command=import-discover-india [--from=<pdf>]`; no LLM. One PDF, many tours, read by page position (amendment A6 for years). 22 tours: 14 awaiting probation approval; 6 held (Vizag-Araku: "5/6 days"; Bhutan, Nepal: international; Two Dham, Gangotri-Yamunotri, Leh: no upcoming dates); 2 skipped (Andaman, Sundarban: not fixed-date). GST not stated, so these fares aren't comparable. No day-by-day itinerary. Dates withheld in Goa, Mumbai, Gujarat, Arunachal where the printed years contradict each other. The PDF address contains "2026-27" and will need updating next season.
 - 2026-11-27: Discover India source approved by the product owner (Goa, Kerala, Kashmir-Vaishnodevi); 14 tours published.
+
+## Public website (M4 started early, 2026-11-27, at the product owner's request, before the M3 admin)
+`./run-local.sh` → http://127.0.0.1:3000/en (and /bn). Pages: home, search, tour, destinations, destination, operator, how-we-check. Next.js 16, Tailwind 3 with the design preset, next-intl.
+
+**Provisional choices made without a decision (please confirm; see design-blueprint-mapping):**
+- R16: comparison basis is "adult · twin room · GST extra · train/air fare extra" (`web/src/lib/price.ts`), not the design's default.
+- R3: tours without a published price get their own lane. R13/R14: no Compare panel or Saved tab. R6: no POSTPONED chip.
+- No WhatsApp button (no verified WhatsApp number). No "browse by style" (no category data). Photos: 13 AI-generated images, labelled (docs/image-credits.md); other places have plain slots.
+- shadcn/ui not used; the design's own primitives are.
+- Footer keeps the design's wording "participating operators", although no operator has agreed to participate. Needs a decision before launch.
+- Bengali strings are machine-written and unreviewed; tour names and brochure text stay in English.
+- The site is set to `noindex`. Not done: SEO metadata/sitemap/structured data, ISR for lists, contact-click tracking, report/takedown and legal pages, consent, frontend tests.
+
+## Bengali content (added 2026-11-27)
+Tour names, itineraries, night stays, inclusions, exclusions and operator names are translated by Claude (`--command=translate`; also after the nightly check) and stored in `translation`, keyed by source text. A translation that loses or changes a number is not used (English shown instead). Place names are hand-entered Bengali aliases. Dates and prices are formatted from data. Bengali pages say the text was translated automatically. **Not reviewed by a Bengali reader.** Uses the local Claude CLI, like extraction.

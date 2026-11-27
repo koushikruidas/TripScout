@@ -1,0 +1,145 @@
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { Availability, ContactButtons, Includes, Photo, Price } from '@/components/ui';
+import { Link } from '@/i18n/navigation';
+import { api, type Fare } from '@/lib/api';
+import { dayMonth, httpHref, longDate, money, shortDate, telHref, weekday } from '@/lib/format';
+
+type Props = { params: Promise<{ locale: string; slug: string }>; searchParams: Promise<{ date?: string }> };
+
+export async function generateMetadata({ params }: Props) {
+  const { locale, slug } = await params;
+  setRequestLocale(locale);
+  const tour = await api.tour(slug);
+  return { title: `${tour.name} · ${tour.operatorName}` };
+}
+
+const ORDER = ['DOUBLE', 'TRIPLE', 'SINGLE'];
+
+export default async function Tour({ params, searchParams }: Props) {
+  const { locale, slug } = await params;
+  setRequestLocale(locale);
+  const [t, tp, tour] = await Promise.all([getTranslations('tour'), getTranslations('price'), api.tour(slug)]);
+  const wanted = (await searchParams).date;
+  const selected = tour.departures.find((d) => d.date === wanted) ?? tour.departures[0];
+
+  // Fares tied to one date apply to that date only; the rest apply to every date.
+  const faresFor = (date?: string) => tour.fares.filter((f) => !f.departureDate || f.departureDate === date)
+    .sort((a, b) => (a.passengerType === b.passengerType ? ORDER.indexOf(a.occupancy) - ORDER.indexOf(b.occupancy) : a.passengerType.localeCompare(b.passengerType)));
+  const twin = (date?: string) => faresFor(date).find((f) => f.passengerType === 'ADULT' && f.occupancy === 'DOUBLE');
+  const label = (f: Fare) => {
+    if (f.passengerType === 'ADULT') return t(`occupancy_${f.occupancy as 'DOUBLE' | 'TRIPLE' | 'SINGLE'}`);
+    const age = f.ageMin != null && f.ageMax != null ? t('ageRange', { min: f.ageMin, max: f.ageMax })
+      : f.ageMax != null ? t('ageUpTo', { max: f.ageMax }) : '';
+    return [t('child'), age, f.seatBasis === 'BUS_SEAT' ? t('busSeat') : ''].filter(Boolean).join(' · ');
+  };
+  const chosen = twin(selected?.date);
+  const phone = tour.contacts.find((c) => c.type === 'PHONE' && !c.value.includes('/')) ?? tour.contacts.find((c) => c.type === 'PHONE');
+  const days = Array.from({ length: tour.durationDays }, (_, i) => tour.itinerary.find((d) => d.day === i + 1) ?? { day: i + 1, description: '' });
+
+  return (
+    <div className="wrap flex flex-col gap-6 pb-24 pt-6 md:pb-0">
+      <Link href="/search" className="flex min-h-target items-center self-start text-sm font-semibold">← {t('back')}</Link>
+      <Photo places={tour.places?.map((p) => p.slug) ?? []} caption={tour.places?.map((p) => p.name).join(', ') ?? tour.name} priority sizes="(max-width: 1280px) 100vw, 1200px" className="h-52 rounded-card md:h-[380px]" />
+      <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
+        <div className="flex min-w-0 flex-col gap-10">
+          <header className="flex flex-col gap-3">
+            <span className="text-sm text-ink-muted">
+              {tour.destination} · <Link href={`/operators/${tour.operatorSlug}`}>{tour.operatorName}</Link>
+            </span>
+            <h1 className="font-display text-[32px] font-extrabold leading-tight md:text-[52px]">{tour.name}</h1>
+            <p className="flex flex-wrap gap-2 text-sm">
+              <span className="ts-av ts-av--ask">{t('days', { count: tour.durationDays })}</span>
+              {tour.durationNights != null && <span className="ts-av ts-av--ask">{t('nights', { count: tour.durationNights })}</span>}
+              {tour.lastCheckedAt && <span className="ts-av ts-av--ask">{t('checked', { date: shortDate(tour.lastCheckedAt, locale) })}</span>}
+            </p>
+            <p className="text-sm text-ink-muted">{t('autoNote')}{locale === 'bn' && <> {t('translatedNote')}</>}</p>
+          </header>
+
+          <section className="flex flex-col gap-4">
+            <h2 className="font-display text-[22px] font-extrabold md:text-3xl">{t('chooseDeparture')}</h2>
+            <p className="text-sm text-ink-muted">{t('seatNote')}</p>
+            {!selected && <p>{t('noDates')}</p>}
+            {selected && (
+              <div className="grid gap-4 md:grid-cols-2">
+                <ul className="flex flex-col gap-2">
+                  {tour.departures.map((d) => (
+                    <li key={d.id}>
+                      <Link href={`/tours/${slug}?date=${d.date}`} scroll={false} aria-current={d.date === selected.date}
+                        className={`flex min-h-[64px] flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-[14px] px-4 py-2 !text-ink ${d.date === selected.date ? 'border-2 border-brand shadow-raised' : 'border border-line'}`}>
+                        <span className="flex flex-col whitespace-nowrap"><span className="ts-data text-[17px] font-semibold">{dayMonth(d.date, locale)}</span><span className="text-xs text-ink-muted">{weekday(d.date, locale)}</span></span>
+                        <Price price={twin(d.date)} size="compact" />
+                        <span className="basis-full"><Availability departure={d} /></span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <div className="ts-card flex flex-col gap-3 self-start p-5">
+                  <h3 className="font-display text-xl font-semibold">{longDate(selected.date, locale)}</h3>
+                  {faresFor(selected.date).length === 0 && <p className="text-ink-secondary">{t('noFare')}</p>}
+                  {faresFor(selected.date).map((f) => (
+                    <div key={`${f.passengerType}-${f.occupancy}-${f.ageMin}-${f.ageMax}`} className="flex items-center justify-between gap-3 border-b border-line pb-2">
+                      <span className="text-sm">{label(f)}</span>
+                      <span className="flex items-center gap-2"><span className="ts-data font-semibold">{money(f.price.amountMinor, locale)}</span></span>
+                    </div>
+                  ))}
+                  {chosen && (
+                    <p className="text-sm text-ink-secondary">{tp('perPerson')} · <Includes price={chosen} className="" /></p>
+                  )}
+                </div>
+              </div>
+            )}
+          </section>
+
+          <section className="grid gap-6 md:grid-cols-2">
+            {([['included', tour.inclusions], ['notIncluded', tour.exclusions]] as const).map(([key, items]) => (
+              <div key={key} className="flex flex-col gap-2">
+                <h2 className="font-display text-xl font-semibold">{t(key)}</h2>
+                {items.length === 0 ? <p className="text-sm text-ink-muted">{t('notStated')}</p>
+                  : <ul className="flex flex-col gap-2 text-sm text-ink-secondary">{items.map((x) => <li key={x}>{x}</li>)}</ul>}
+              </div>
+            ))}
+          </section>
+
+          <section className="flex flex-col gap-4">
+            <h2 className="font-display text-[22px] font-extrabold md:text-3xl">{t('dayByDay')}</h2>
+            {tour.itineraryStatus === 'UNAVAILABLE' ? (
+              <p className="rounded-card border border-dashed border-line-control p-4 text-accent-ink">{t('itineraryUnavailable')}</p>
+            ) : (
+              <ol className="flex flex-col">
+                {days.map((d) => (
+                  <li key={d.day} className="relative border-l-2 border-line pb-5 pl-5">
+                    <span className={`absolute -left-[7px] top-1 h-3 w-3 rounded-full ${d.description ? 'bg-brand' : 'border-2 border-dashed border-accent-ink bg-white'}`} />
+                    <span className="ts-label">{t('day', { day: d.day })}{'nightStay' in d && d.nightStay ? ` · ${d.nightStay}` : ''}</span>
+                    {d.description ? <p className="mt-1 text-ink-secondary">{d.description}</p>
+                      : <p className="mt-1 text-accent-ink">{t('notDetailed')}</p>}
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+        </div>
+
+        <aside className="flex flex-col gap-4 lg:sticky lg:top-4 lg:self-start" id="contact">
+          <div className="ts-card ts-raised flex flex-col gap-4 p-5">
+            {selected && <span className="text-sm text-ink-muted">{longDate(selected.date, locale)}</span>}
+            <Price price={chosen} />
+            <ContactButtons operator={tour.operatorName} contacts={tour.contacts} />
+          </div>
+          {tour.sourceUrl && (
+            <div className="ts-card flex flex-col gap-2 p-5">
+              <span className="ts-label">{t('source')}</span>
+              <p className="text-sm text-ink-secondary">{t('sourceText', { operator: tour.operatorName })}</p>
+              <a href={httpHref(tour.sourceUrl)} target="_blank" rel="noopener noreferrer nofollow" className="flex min-h-target items-center font-semibold">{t('openSource')} →</a>
+            </div>
+          )}
+        </aside>
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-10 flex items-center justify-between gap-3 border-t border-line bg-white p-3 md:hidden">
+        <span className="flex flex-col"><Price price={chosen} size="compact" />{selected && <span className="text-xs text-ink-muted">{dayMonth(selected.date, locale)}</span>}</span>
+        {phone ? <a className="ts-btn ts-btn--primary !min-h-target-lg" style={{ color: '#fff' }} href={telHref(phone.value)}>{t('contactOperator')}</a>
+          : <a className="ts-btn ts-btn--primary !min-h-target-lg" style={{ color: '#fff' }} href="#contact">{t('contactOperator')}</a>}
+      </div>
+    </div>
+  );
+}

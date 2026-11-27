@@ -1,0 +1,19 @@
+{
+  "name": "tripscout-web",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "gen": "openapi-typescript ../contracts/openapi.yaml -o src/lib/schema.d.ts",
+    "predev": "npm run gen",
+    "prebuild": "npm run gen",
+    "dev": "next dev -H 127.0.0.1 -p 3000",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1 -p 3000",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": { "next": "^16.4.6", "next-intl": "^4.16.2", "react": "^19.3.1", "react-dom": "^19.3.1" },
+  "devDependencies": {
+    "@types/node": "^22", "@types/react": "^19", "@types/react-dom": "^19",
+    "autoprefixer": "^10", "openapi-typescript": "^7.13.0", "postcss": "^8", "tailwindcss": "^3.4.19", "typescript": "~5.9"
+  }
+}

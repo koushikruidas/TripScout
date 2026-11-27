@@ -23,7 +23,7 @@ public record Normalised(
 
     public record Fare(String passengerType, String occupancy, Integer ageMin, Integer ageMax, String seatBasis,
                        long amountMinor, String taxStatus, String transportStatus, Evidence evidence,
-                       LocalDate departureDate) {
+                       LocalDate departureDate, String transportNote) {
         /** Identity of a fare across versions; a fare tied to one departure includes its date. */
         public String key() {
             return passengerType + "|" + occupancy + "|" + ageMin + "-" + ageMax + "|PER_PERSON"

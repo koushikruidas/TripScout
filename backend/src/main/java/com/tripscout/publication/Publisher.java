@@ -129,6 +129,10 @@ public class Publisher {
         db.sql("INSERT INTO package_place SELECT DISTINCT ?::uuid, place_id, 'COVERED_DESTINATION' FROM place_alias "
                         + "WHERE position(normalized_alias IN ?) > 0 AND place_id <> ?")
                 .params(packageId, normalise(n.packageName()), placeId).update();
+        // A tour in a place is also a tour in the region that contains it (East Sikkim -> Sikkim).
+        db.sql("INSERT INTO package_place SELECT DISTINCT pp.package_id, c.parent_id, 'COVERED_DESTINATION' FROM package_place pp "
+                        + "JOIN place c ON c.id = pp.place_id WHERE pp.package_id = ? AND c.parent_id IS NOT NULL ON CONFLICT DO NOTHING")
+                .param(packageId).update();
         db.sql("INSERT INTO package_variant VALUES (?, ?, 'DEFAULT')").params(variantId, packageId).update();
         for (var date : departures) {
             db.sql("INSERT INTO tour_departure (id, variant_id, departure_date, last_verified_at) VALUES (?,?,?, now())")
@@ -183,7 +187,7 @@ public class Publisher {
                         + "currency, tax_status, transport_fare_status, comparable, source_text) VALUES (?,?,?,?,?,?,?,'PER_PERSON',?,'INR',?,?,?,?)")
                 .params(fareId, variantId, f.passengerType(), f.ageMin(), f.ageMax(), f.occupancy(), f.seatBasis(),
                         f.amountMinor(), f.taxStatus(), f.transportStatus(), f.comparable(), f.evidence().quote()).update();
-        db.sql("UPDATE fare_option SET departure_id = ? WHERE id = ?").params(departureId, fareId).update();
+        db.sql("UPDATE fare_option SET departure_id = ?, transport_note = ? WHERE id = ?").params(departureId, f.transportNote(), fareId).update();
     }
 
     List<UUID> record(Input in, UUID draftId, Decision decision, List<String> reasons) {

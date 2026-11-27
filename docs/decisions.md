@@ -45,3 +45,9 @@ Java 21 + Spring Boot 3 modular monolith (Spring Modulith) · PostgreSQL 16 (`pg
 |---|---|
 | D12 | If no duration is stated and the day table is complete and numbered 1..N, `duration_days = N`, marked as taken from the itinerary table, with evidence. Nights stay unknown. Otherwise HOLD |
 | D13 | Fares are **per person, by room occupancy**: single, double (two adults sharing a room), triple. In any PER PERSON price list, single, double and triple fares are ADULT unless the line says child (named normalisation rule; widened 2026-11-27, no separate child fares needed). Child fares are separate fare options by age band and bed/seat basis |
+
+## Product owner, 2026-11-27: price symbols (replaces DESIGN §4.1 and §4.5 on the public site)
+**No price symbols anywhere.** Every price is shown the same way, with what it includes in words. Search is one list; "Lowest price" sorts all prices even though their inclusions can differ, and a note above the list says so. This also relaxes PRD §6.3 (never compare different bases) and resolves R16 (no comparison basis). Supersedes the earlier "only =" decision.
+
+## Product owner, 2026-11-27: logo
+The header wordmark (`web/public/brand/wordmark.png`) and tab icons (`web/src/app/icon.png`, `apple-icon.png`) come from the owner's "TripScout Compass Logo". This replaces the ring-and-rails mark of DESIGN §4.9. A vector (SVG) original is still wanted; site colours have not been matched to the logo.

@@ -2,6 +2,7 @@ package com.tripscout.ingestion;
 
 import com.tripscout.publication.Publisher;
 import com.tripscout.publication.Reviews;
+import com.tripscout.translation.Translations;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Component;
  *   --command=check-sources        (the nightly check, run now)
  *   --command=import-kundu-special [--from=<captureDir>]
  *   --command=import-discover-india [--from=<pdf>]
+ *   --command=translate                                 (Bengali for anything new)
  *   --command=reviews                                   (list open items)
  *   --command=review --id=<id> --action=resolve|dismiss|accept-price
  *   --command=reprocess --document="<file name>"        (re-apply rules; no Drive or model call)
@@ -32,11 +34,13 @@ class Commands implements ApplicationRunner {
     private final Reviews reviews;
     private final KunduSpecialImporter kundu;
     private final WebPages web;
+    private final Translations translations;
     private final DiscoverIndiaImporter discoverIndia;
     private final Publisher publisher;
 
     Commands(IngestService ingest, Drive drive, Publisher publisher, SourceCheck sourceCheck, Reviews reviews,
-             KunduSpecialImporter kundu, WebPages web, DiscoverIndiaImporter discoverIndia) {
+             KunduSpecialImporter kundu, WebPages web, DiscoverIndiaImporter discoverIndia, Translations translations) {
+        this.translations = translations;
         this.discoverIndia = discoverIndia;
         this.kundu = kundu;
         this.web = web;
@@ -71,6 +75,7 @@ class Commands implements ApplicationRunner {
                 if (args.containsOption("from")) discoverIndia.run(Files.readAllBytes(Path.of(one(args, "from"))));
                 else discoverIndia.run(web);
             }
+            case "translate" -> log.info("{}", translations.translatePending());
             case "reprocess" -> {
                 for (String name : args.getOptionValues("document")) report(() -> ingest.reprocess(name), name);
             }
