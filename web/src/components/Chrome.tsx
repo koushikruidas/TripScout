@@ -13,7 +13,7 @@ function Logo() {
   );
 }
 
-const NAV = [['findTours', '/search'], ['destinations', '/destinations'], ['leavingSoon', '/search?sort=DEPARTURE'], ['howWeCheck', '/how-we-check']] as const;
+const NAV = [['findTours', '/search'], ['destinations', '/destinations'], ['operators', '/operators'], ['leavingSoon', '/search?sort=DEPARTURE'], ['onRequest', '/on-request'], ['howWeCheck', '/how-we-check']] as const;
 
 export function Header() {
   const t = useTranslations('nav');
@@ -57,7 +57,7 @@ export function TabBar() {
   if (pathname.startsWith('/tours/')) return null; // the tour page has its own contact bar
   return (
     <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t border-line bg-white md:hidden">
-      {([['discover', '/'], ['search', '/search'], ['destinations', '/destinations']] as const).map(([key, href]) => (
+      {([['discover', '/'], ['search', '/search'], ['destinations', '/destinations'], ['operators', '/operators']] as const).map(([key, href]) => (
         <Link key={key} href={href} aria-current={pathname === href}
           className={`flex min-h-target-lg flex-1 items-center justify-center text-sm font-semibold ${pathname === href ? '!text-brand' : '!text-ink-muted'}`}>
           {t(key)}

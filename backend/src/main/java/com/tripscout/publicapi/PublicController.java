@@ -203,10 +203,14 @@ class PublicController implements PublicApi {
 
     @Override
     public ResponseEntity<List<Operator>> listOperators(String locale) {
-        var list = db.sql("SELECT op.id, op.slug, op.name, count(DISTINCT p.id) AS tours, max(d.last_verified_at) AS checked "
+        // An operator is listed if it has upcoming departures or tours with dates on request.
+        var list = db.sql("SELECT op.id, op.slug, op.name, op.google_place_id, count(DISTINCT p.id) FILTER (WHERE d.id IS NOT NULL) AS tours, "
+                        + "count(DISTINCT p.id) FILTER (WHERE p.schedule = 'ON_REQUEST') AS on_request, "
+                        + "coalesce(max(d.last_verified_at), max(sd.last_seen_at)) AS checked "
                         + "FROM operator op JOIN tour_package p ON p.operator_id = op.id AND p.publication_status = 'PUBLISHED' "
-                        + "JOIN package_variant v ON v.package_id = p.id JOIN tour_departure d ON d.variant_id = v.id "
-                        + "AND d.departure_date >= ? GROUP BY op.id ORDER BY op.name")
+                        + "JOIN source_document sd ON sd.id = p.source_document_id "
+                        + "JOIN package_variant v ON v.package_id = p.id LEFT JOIN tour_departure d ON d.variant_id = v.id "
+                        + "AND d.departure_date >= ? WHERE d.id IS NOT NULL OR p.schedule = 'ON_REQUEST' GROUP BY op.id ORDER BY op.name")
                 .param(Date.valueOf(LocalDate.now(clock)))
                 .query((rs, i) -> {
                     UUID id = rs.getObject("id", UUID.class);
@@ -215,8 +219,41 @@ class PublicController implements PublicApi {
                     o.setLastCheckedAt(rs.getTimestamp("checked").toInstant().atOffset(ZoneOffset.UTC));
                     o.setSourceUrls(db.sql("SELECT DISTINCT sd.url FROM source_document sd JOIN source s ON s.id = sd.source_id "
                             + "WHERE s.operator_id = ? AND sd.url IS NOT NULL ORDER BY 1").param(id).query(String.class).list());
+                    o.setGooglePlaceId(rs.getString("google_place_id"));
+                    o.setOnRequestCount(rs.getInt("on_request"));
                     return o;
                 }).list();
+        return ok(list);
+    }
+
+    @Override
+    public ResponseEntity<List<OnRequestTour>> listOnRequest(String locale, String operator) {
+        var params = new HashMap<String, Object>();
+        String only = "";
+        if (operator != null && !operator.isBlank()) {
+            only = " AND op.slug = :operator";
+            params.put("operator", operator);
+        }
+        var list = db.sql("SELECT p.id, p.slug, p.name, p.duration_days, op.name AS operator, op.slug AS operator_slug, sd.last_seen_at "
+                        + "FROM tour_package p JOIN operator op ON op.id = p.operator_id JOIN source_document sd ON sd.id = p.source_document_id "
+                        + "WHERE p.publication_status = 'PUBLISHED' AND p.schedule = 'ON_REQUEST'" + only + " ORDER BY op.name, p.name")
+                .params(params).query((rs, i) -> {
+                    UUID id = rs.getObject("id", UUID.class);
+                    var t = new OnRequestTour(rs.getString("slug"), rs.getString("name"), rs.getString("operator"),
+                            rs.getString("operator_slug"), rs.getInt("duration_days"), places(id));
+                    t.setLastCheckedAt(rs.getTimestamp("last_seen_at").toInstant().atOffset(ZoneOffset.UTC));
+                    db.sql("SELECT f.amount_minor, f.currency, f.tax_status, f.transport_fare_status FROM fare_option f "
+                                    + "JOIN package_variant v ON v.id = f.variant_id WHERE v.package_id = ? AND f.publication_state = 'PUBLISHED' "
+                                    + "AND f.passenger_type = 'ADULT' AND f.occupancy = 'DOUBLE' ORDER BY f.amount_minor LIMIT 1")
+                            .param(id).query((f, j) -> {
+                                t.setPrice(new Money(f.getLong(1), f.getString(2).strip()));
+                                t.setTaxStatus(f.getString(3));
+                                t.setTransportFareStatus(f.getString(4));
+                                return t;
+                            }).optional();
+                    return t;
+                }).list();
+        if ("bn".equals(locale)) localiser.onRequest(list);
         return ok(list);
     }
 
@@ -239,7 +276,8 @@ class PublicController implements PublicApi {
         var row = db.sql("""
                 SELECT p.id, p.operator_id, p.name, p.duration_days, p.duration_nights, p.verification_status, p.itinerary_status,
                        p.itinerary::text AS itinerary, p.inclusions::text AS inclusions, p.exclusions::text AS exclusions,
-                       op.name AS operator, op.slug AS operator_slug, pl.name AS place,
+                       op.name AS operator, op.slug AS operator_slug, pl.name AS place, p.schedule,
+                       (SELECT sd.last_seen_at FROM source_document sd WHERE sd.id = p.source_document_id) AS seen,
                        (SELECT sd.url FROM source_document sd WHERE sd.id = p.source_document_id) AS source_url
                 FROM tour_package p JOIN operator op ON op.id = p.operator_id
                 JOIN package_place pp ON pp.package_id = p.id AND pp.role = 'PRIMARY_DESTINATION' JOIN place pl ON pl.id = pp.place_id
@@ -283,6 +321,9 @@ class PublicController implements PublicApi {
         detail.setPlaces(places(id));
         detail.setLastCheckedAt(departures.stream().map(Departure::getLastVerifiedAt).max(Comparator.naturalOrder()).orElse(null));
         detail.setDurationNights((Integer) p.get("duration_nights"));
+        boolean onRequest = "ON_REQUEST".equals(p.get("schedule"));
+        detail.setDatesOnRequest(onRequest);
+        if (onRequest) detail.setLastCheckedAt(((java.sql.Timestamp) p.get("seen")).toInstant().atOffset(ZoneOffset.UTC));
         if ("bn".equals(locale)) localiser.detail(detail);
         return ok(detail);
     }

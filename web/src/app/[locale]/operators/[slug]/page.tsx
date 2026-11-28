@@ -1,8 +1,11 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { GoogleListing } from '@/components/GoogleListing';
+import { OnRequestCard } from '@/components/OnRequestCard';
 import { TourCard } from '@/components/TourCard';
 import { ContactButtons } from '@/components/ui';
 import { api } from '@/lib/api';
+import { searchContext } from '@/lib/context';
 import { httpHref, shortDate } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
@@ -19,7 +22,9 @@ export default async function OperatorPage({ params }: { params: Promise<{ local
   setRequestLocale(locale);
   const operator = (await api.operators()).find((o) => o.slug === slug);
   if (!operator) notFound();
-  const [t, result] = await Promise.all([getTranslations('operator'), api.search({ operator: slug, sort: 'DEPARTURE' })]);
+  const [t, tr, result, onRequest] = await Promise.all([
+    getTranslations('operator'), getTranslations('onRequest'), api.search({ operator: slug, sort: 'DEPARTURE' }), api.onRequest(slug),
+  ]);
   const initials = operator.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
   return (
     <div className="wrap flex flex-col gap-10 pt-8">
@@ -29,15 +34,28 @@ export default async function OperatorPage({ params }: { params: Promise<{ local
           <div className="flex flex-col gap-2">
             <h1 className="font-display text-[32px] font-extrabold leading-tight md:text-[52px]">{operator.name}</h1>
             <p className="text-ink-secondary">{t('summary', { count: operator.tourCount })}</p>
+            {!!operator.onRequestCount && <p className="text-sm text-ink-secondary">{t('onRequestCount', { count: operator.onRequestCount })}</p>}
             {operator.lastCheckedAt && <p className="text-sm text-ink-muted">{t('checked', { date: shortDate(operator.lastCheckedAt, locale) })}</p>}
           </div>
         </div>
         <div className="ts-card ts-raised p-5"><ContactButtons operator={operator.name} contacts={operator.contacts} /></div>
       </header>
-      <section className="flex flex-col gap-3">
-        <h2 className="font-display text-[22px] font-extrabold md:text-3xl">{t('tours')}</h2>
-        {result.items.map((tour) => <TourCard key={tour.slug} tour={tour} />)}
-      </section>
+      {operator.googlePlaceId && process.env.GOOGLE_MAPS_BROWSER_KEY && (
+        <GoogleListing apiKey={process.env.GOOGLE_MAPS_BROWSER_KEY} placeId={operator.googlePlaceId} name={operator.name} />
+      )}
+      {result.items.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="font-display text-[22px] font-extrabold md:text-3xl">{t('tours')}</h2>
+          {result.items.map((tour) => <TourCard key={tour.slug} tour={tour} context={searchContext({ operator: slug })} />)}
+        </section>
+      )}
+      {onRequest.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="font-display text-[22px] font-extrabold md:text-3xl">{tr('title')}</h2>
+          <p className="text-sm text-ink-muted">{tr('lead')}</p>
+          {onRequest.map((tour) => <OnRequestCard key={tour.slug} tour={tour} />)}
+        </section>
+      )}
       <section className="flex flex-col gap-3">
         <h2 className="font-display text-[22px] font-extrabold md:text-3xl">{t('sources')}</h2>
         <ul className="ts-card divide-y divide-line">

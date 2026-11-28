@@ -11,6 +11,7 @@ export type Departure = S['Departure'];
 export type Destination = S['Destination'];
 export type Operator = S['Operator'];
 export type Contact = S['Contact'];
+export type OnRequestTour = S['OnRequestTour'];
 
 const BASE = process.env.API_URL ?? 'http://127.0.0.1:8080';
 
@@ -29,4 +30,5 @@ export const api = {
   tour: (slug: string) => get<PackageDetail>(`/packages/${encodeURIComponent(slug)}`),
   destinations: () => get<Destination[]>('/destinations'),
   operators: () => get<Operator[]>('/operators'),
+  onRequest: (operator?: string) => get<OnRequestTour[]>('/on-request', { operator }),
 };

@@ -4,6 +4,7 @@ import { TourCard } from '@/components/TourCard';
 import { Photo } from '@/components/ui';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
+import { searchContext } from '@/lib/context';
 import { monthName, num } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
@@ -47,7 +48,7 @@ export default async function DestinationPage({ params }: { params: Promise<{ lo
       </section>
       <section className="flex flex-col gap-3">
         <h2 className="font-display text-[22px] font-extrabold md:text-3xl">{t('tours')}</h2>
-        {result.items.map((tour) => <TourCard key={tour.slug} tour={tour} />)}
+        {result.items.map((tour) => <TourCard key={tour.slug} tour={tour} context={searchContext({ destination: slug })} />)}
       </section>
       <section className="flex flex-col gap-3">
         <h2 className="font-display text-[22px] font-extrabold md:text-3xl">{t('operators')}</h2>

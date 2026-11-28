@@ -1,6 +1,7 @@
 package com.tripscout.publicapi;
 
 import com.tripscout.publicapi.generated.model.ItineraryDay;
+import com.tripscout.publicapi.generated.model.OnRequestTour;
 import com.tripscout.publicapi.generated.model.PackageDetail;
 import com.tripscout.publicapi.generated.model.PlaceRef;
 import com.tripscout.publicapi.generated.model.SearchItem;
@@ -35,6 +36,20 @@ class Localiser {
             for (var price : new com.tripscout.publicapi.generated.model.TwinPrice[] {i.getTwinPrice(), i.getNextTwinPrice()}) {
                 if (price != null && price.getTransportNote() != null) price.setTransportNote(pick(bn, price.getTransportNote()));
             }
+        });
+    }
+
+    void onRequest(List<OnRequestTour> tours) {
+        var texts = new ArrayList<String>();
+        tours.forEach(t -> {
+            texts.add(t.getName());
+            texts.add(t.getOperatorName());
+        });
+        var bn = translations.bengali(texts);
+        tours.forEach(t -> {
+            t.setName(pick(bn, t.getName()));
+            t.setOperatorName(pick(bn, t.getOperatorName()));
+            places(t.getPlaces(), null);
         });
     }
 

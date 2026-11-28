@@ -134,10 +134,11 @@ public class KunduSpecialImporter {
             fares.add(new Normalised.Fare("ADULT", "DOUBLE", null, null, null, d.fareInr() * 100,
                     rules.gst() != null ? "EXCLUDED" : "UNKNOWN", transport, fare, d.date(), transportNote));
         }
-        // Shown only when it runs day 1..N for the stated N; some blocks carry two itineraries back to back.
-        boolean consistent = first.itinerary().size() == first.days()
+        // Shown as the operator publishes it. "Complete" only when it runs day 1..N for the stated N; some blocks give
+        // a different length, or two itineraries one after the other, which the site presents with a note.
+        boolean complete = first.itinerary().size() == first.days()
                 && java.util.stream.IntStream.range(0, first.days()).allMatch(i -> first.itinerary().get(i).day() == i + 1);
-        var itinerary = (consistent ? first.itinerary() : List.<KunduSpecialSite.Day>of()).stream().filter(day -> !day.text().isBlank())
+        var itinerary = first.itinerary().stream().filter(day -> !day.text().isBlank())
                 .map(day -> new Normalised.Day(day.day(), day.text(), day.station().matches("-+") ? null : day.station())).toList();
         var exclusions = new ArrayList<String>();
         if (rules.entryFees() != null) exclusions.add(rules.entryFees());
@@ -145,7 +146,7 @@ public class KunduSpecialImporter {
         var contacts = rules.phones().stream().map(p -> new Normalised.Contact("PHONE", p)).collect(Collectors.toList());
         contacts.add(new Normalised.Contact("WEBSITE", KunduSpecialSite.BASE));
         return new Normalised("Kundu Special", listing.name(), contradicts ? null : first.days(), "STATED", departures, fares, itinerary,
-                !itinerary.isEmpty() && itinerary.size() == first.days(), List.of(), exclusions, contacts, evidence);
+                complete && itinerary.size() == first.days(), List.of(), exclusions, contacts, evidence);
     }
 
     private void policies(UUID operatorId, KunduSpecialSite.Rules rules) {

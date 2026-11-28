@@ -14,3 +14,42 @@ a { color: var(--ts-brand); }
   background: rgba(255,255,255,.86); border-radius: 6px; padding: 4px 7px; }
 .field { min-height: var(--ts-target); width: 100%; border: 1px solid var(--ts-line-control); border-radius: var(--ts-radius-control);
   background: #fff; padding: 0 12px; font-size: 15px; color: var(--ts-text); }
+
+/* Google's rating component, styled only through the properties Google documents. Its content, links and the
+   "Google Maps" attribution are Google's and are left as they are. */
+.google-listing gmp-place-details-compact {
+  width: 100%;
+  border: 0;
+  color-scheme: light;
+  --gmp-mat-color-surface: var(--ts-surface-page);
+  --gmp-mat-color-on-surface: var(--ts-text);
+  --gmp-mat-color-on-surface-variant: var(--ts-text-secondary);
+  --gmp-mat-color-primary: var(--ts-brand);
+  --gmp-mat-color-secondary-container: var(--ts-brand-tint);
+  --gmp-mat-color-on-secondary-container: var(--ts-brand);
+  --gmp-mat-color-outline-decorative: transparent;
+  --gmp-star-rating-color: var(--ts-accent);
+  --gmp-mat-font-family: var(--ts-font-body);
+  --gmp-mat-font-title-small: 700 18px/1.35 var(--ts-font-body);
+  /* sets both the address and the rating line; Google offers no separate size for the rating */
+  --gmp-mat-font-body-small: 500 15px/1.6 var(--ts-font-body);
+}
+html[lang="bn"] .google-listing gmp-place-details-compact { --gmp-mat-font-family: var(--ts-font-bn-body); }
+
+/* The same component on the operator list, showing rating and count only: larger, on the card's soft panel. */
+.google-rating gmp-place-details-compact {
+  width: 100%;
+  border: 0;
+  color-scheme: light;
+  --gmp-mat-color-surface: var(--ts-surface-mist);
+  --gmp-mat-color-on-surface: var(--ts-text);
+  --gmp-mat-color-on-surface-variant: var(--ts-text);
+  --gmp-mat-color-primary: var(--ts-brand);
+  --gmp-mat-color-secondary-container: var(--ts-brand-tint);
+  --gmp-mat-color-on-secondary-container: var(--ts-brand);
+  --gmp-mat-color-outline-decorative: transparent;
+  --gmp-star-rating-color: var(--ts-accent);
+  --gmp-mat-font-family: var(--ts-font-body);
+  --gmp-mat-font-body-small: 600 18px/1.5 var(--ts-font-body);
+}
+html[lang="bn"] .google-rating gmp-place-details-compact { --gmp-mat-font-family: var(--ts-font-bn-body); }

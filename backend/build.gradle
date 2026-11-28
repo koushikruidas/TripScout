@@ -1,0 +1,99 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.5.16'
+	id 'io.spring.dependency-management' version '1.1.7'
+	id 'org.openapi.generator' version '7.10.0'
+}
+
+group = 'com.tripscout'
+version = '0.1.0-SNAPSHOT'
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	implementation 'org.flywaydb:flyway-core'
+	implementation 'org.flywaydb:flyway-database-postgresql'
+	implementation 'net.javacrumbs.shedlock:shedlock-spring:6.10.0'
+	implementation 'net.javacrumbs.shedlock:shedlock-provider-jdbc-template:6.10.0'
+	implementation 'org.jsoup:jsoup:1.18.3'
+	implementation 'org.apache.pdfbox:pdfbox:3.0.3'
+	implementation 'jakarta.annotation:jakarta.annotation-api'
+	runtimeOnly 'org.postgresql:postgresql'
+	// Swagger UI only. It displays the contract file; nothing is generated from the code.
+	runtimeOnly 'org.webjars:swagger-ui:5.17.14'
+	runtimeOnly 'org.webjars:webjars-locator-lite'
+
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+	testImplementation 'org.testcontainers:junit-jupiter'
+	testImplementation 'org.testcontainers:postgresql'
+	testImplementation 'org.springframework.modulith:spring-modulith-core:1.4.14'
+	testImplementation 'com.atlassian.oai:swagger-request-validator-mockmvc:2.44.1'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// Java 21 bytecode and APIs, whichever newer JDK runs the build.
+tasks.withType(JavaCompile).configureEach {
+	options.release = 21
+	options.encoding = 'UTF-8'
+}
+
+// Server interfaces are generated from the contract; contracts/openapi.yaml is the single source of truth.
+def generated = layout.buildDirectory.dir('generated/openapi')
+
+openApiGenerate {
+	generatorName = 'spring'
+	inputSpec = "$projectDir/../contracts/openapi.yaml".toString()
+	outputDir = generated.get().asFile.path
+	apiPackage = 'com.tripscout.publicapi.generated'
+	modelPackage = 'com.tripscout.publicapi.generated.model'
+	globalProperties = [apis: '', models: '']
+	configOptions = [
+		interfaceOnly          : 'true',
+		useSpringBoot3         : 'true',
+		useTags                : 'true',
+		openApiNullable        : 'false',
+		documentationProvider  : 'none',
+		annotationLibrary      : 'none',
+		skipDefaultInterface   : 'true'
+	]
+}
+
+// Start from an empty folder so that removed contract types don't linger.
+tasks.named('openApiGenerate') {
+	doFirst { delete generated }
+}
+
+sourceSets.main.java.srcDir generated.map { it.dir('src/main/java') }
+
+tasks.named('compileJava') {
+	dependsOn 'openApiGenerate'
+}
+
+// Served next to Swagger UI at /openapi.yaml.
+tasks.named('processResources') {
+	from("$projectDir/../contracts/openapi.yaml") { into 'static' }
+}
+
+// Only the runnable Spring Boot jar.
+tasks.named('jar') {
+	enabled = false
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+	testLogging {
+		events 'failed', 'skipped'
+		exceptionFormat = 'full'
+	}
+	afterSuite { desc, result ->
+		if (!desc.parent) {
+			println "Tests: ${result.testCount}, passed: ${result.successfulTestCount}, failed: ${result.failedTestCount}, skipped: ${result.skippedTestCount}"
+		}
+	}
+}

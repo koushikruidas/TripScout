@@ -2,9 +2,10 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Availability, ContactButtons, Includes, Photo, Price } from '@/components/ui';
 import { Link } from '@/i18n/navigation';
 import { api, type Fare } from '@/lib/api';
+import { searchContext } from '@/lib/context';
 import { dayMonth, httpHref, longDate, money, shortDate, telHref, weekday } from '@/lib/format';
 
-type Props = { params: Promise<{ locale: string; slug: string }>; searchParams: Promise<{ date?: string }> };
+type Props = { params: Promise<{ locale: string; slug: string }>; searchParams: Promise<Record<string, string | undefined>> };
 
 export async function generateMetadata({ params }: Props) {
   const { locale, slug } = await params;
@@ -19,7 +20,23 @@ export default async function Tour({ params, searchParams }: Props) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
   const [t, tp, tour] = await Promise.all([getTranslations('tour'), getTranslations('price'), api.tour(slug)]);
-  const wanted = (await searchParams).date;
+  const query = await searchParams;
+  const wanted = query.date;
+  const context = searchContext(query);
+  // Where "back" goes, and a way to every operator's tours for this destination.
+  const came = new URLSearchParams(context);
+  const destinations = await api.destinations();
+  const nameOf = (id: string | null | undefined) => {
+    const d = destinations.find((x) => x.slug === id);
+    return d && ((locale === 'bn' && d.nameBn) || d.name);
+  };
+  const place = tour.places?.[0];
+  const searched = nameOf(came.get('destination'));
+  const operatorOnly = came.has('operator');
+  // Offer "every operator" for the searched destination, else the tour's own, unless back already shows exactly that.
+  const everyId = searched ? came.get('destination')! : place?.slug;
+  const every = nameOf(everyId);
+  const showEvery = every && !(searched && !operatorOnly && !came.has('month') && !came.has('maxDays'));
   const selected = tour.departures.find((d) => d.date === wanted) ?? tour.departures[0];
 
   // Fares tied to one date apply to that date only; the rest apply to every date.
@@ -34,11 +51,26 @@ export default async function Tour({ params, searchParams }: Props) {
   };
   const chosen = twin(selected?.date);
   const phone = tour.contacts.find((c) => c.type === 'PHONE' && !c.value.includes('/')) ?? tour.contacts.find((c) => c.type === 'PHONE');
-  const days = Array.from({ length: tour.durationDays }, (_, i) => tour.itinerary.find((d) => d.day === i + 1) ?? { day: i + 1, description: '' });
+  // A new itinerary starts where the numbering goes back to day 1.
+  const options: (typeof tour.itinerary)[] = [];
+  for (const d of tour.itinerary) {
+    if (!options.length || (d.day === 1 && options[options.length - 1].at(-1)!.day > 1)) options.push([]);
+    options[options.length - 1].push(d);
+  }
+  // One itinerary that fits the stated length can show its gaps; anything else is shown exactly as published.
+  const fits = options.length === 1 && options[0].every((d, i, all) => d.day <= tour.durationDays && (i === 0 || d.day > all[i - 1].day));
+  const blocks = fits
+    ? [Array.from({ length: tour.durationDays }, (_, i) => tour.itinerary.find((d) => d.day === i + 1) ?? { day: i + 1, description: '' })]
+    : options;
 
   return (
     <div className="wrap flex flex-col gap-6 pb-24 pt-6 md:pb-0">
-      <Link href="/search" className="flex min-h-target items-center self-start text-sm font-semibold">← {t('back')}</Link>
+      <nav className="flex flex-wrap items-center gap-2" aria-label={t('back')}>
+        <Link href={context ? `/search?${context}` : '/search'} className="ts-btn ts-btn--secondary">
+          ← {context ? (searched ? t('backToPlace', { place: searched }) : t('backToResults')) : t('back')}
+        </Link>
+        {showEvery && <Link href={`/search?destination=${everyId}`} className="ts-btn ts-btn--quiet">{t('everyOperator', { place: every })}</Link>}
+      </nav>
       <Photo places={tour.places?.map((p) => p.slug) ?? []} caption={tour.places?.map((p) => p.name).join(', ') ?? tour.name} priority sizes="(max-width: 1280px) 100vw, 1200px" className="h-52 rounded-card md:h-[380px]" />
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
         <div className="flex min-w-0 flex-col gap-10">
@@ -58,13 +90,13 @@ export default async function Tour({ params, searchParams }: Props) {
           <section className="flex flex-col gap-4">
             <h2 className="font-display text-[22px] font-extrabold md:text-3xl">{t('chooseDeparture')}</h2>
             <p className="text-sm text-ink-muted">{t('seatNote')}</p>
-            {!selected && <p>{t('noDates')}</p>}
+            {!selected && <p>{tour.datesOnRequest ? t('askDates') : t('noDates')}</p>}
             {selected && (
               <div className="grid gap-4 md:grid-cols-2">
                 <ul className="flex flex-col gap-2">
                   {tour.departures.map((d) => (
                     <li key={d.id}>
-                      <Link href={`/tours/${slug}?date=${d.date}`} scroll={false} aria-current={d.date === selected.date}
+                      <Link href={`/tours/${slug}?${context ? `${context}&` : ''}date=${d.date}`} scroll={false} aria-current={d.date === selected.date}
                         className={`flex min-h-[64px] flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-[14px] px-4 py-2 !text-ink ${d.date === selected.date ? 'border-2 border-brand shadow-raised' : 'border border-line'}`}>
                         <span className="flex flex-col whitespace-nowrap"><span className="ts-data text-[17px] font-semibold">{dayMonth(d.date, locale)}</span><span className="text-xs text-ink-muted">{weekday(d.date, locale)}</span></span>
                         <Price price={twin(d.date)} size="compact" />
@@ -105,16 +137,29 @@ export default async function Tour({ params, searchParams }: Props) {
             {tour.itineraryStatus === 'UNAVAILABLE' ? (
               <p className="rounded-card border border-dashed border-line-control p-4 text-accent-ink">{t('itineraryUnavailable')}</p>
             ) : (
-              <ol className="flex flex-col">
-                {days.map((d) => (
-                  <li key={d.day} className="relative border-l-2 border-line pb-5 pl-5">
-                    <span className={`absolute -left-[7px] top-1 h-3 w-3 rounded-full ${d.description ? 'bg-brand' : 'border-2 border-dashed border-accent-ink bg-white'}`} />
-                    <span className="ts-label">{t('day', { day: d.day })}{'nightStay' in d && d.nightStay ? ` · ${d.nightStay}` : ''}</span>
-                    {d.description ? <p className="mt-1 text-ink-secondary">{d.description}</p>
-                      : <p className="mt-1 text-accent-ink">{t('notDetailed')}</p>}
-                  </li>
+              <div className="flex flex-col gap-6">
+                {!fits && (
+                  <p className="rounded-card border border-line-control bg-mist p-4 text-sm text-ink-secondary">
+                    {options.length > 1 ? t('itineraryOptions', { operator: tour.operatorName, count: options.length, days: tour.durationDays })
+                      : t('itineraryDiffers', { operator: tour.operatorName, days: tour.durationDays })}
+                  </p>
+                )}
+                {blocks.map((block, n) => (
+                  <div key={n} className="flex flex-col gap-3">
+                    {blocks.length > 1 && <h3 className="font-display text-lg font-semibold">{t('itineraryOption', { number: n + 1, days: block.length })}</h3>}
+                    <ol className="flex flex-col">
+                      {block.map((d, i) => (
+                        <li key={`${d.day}-${i}`} className="relative border-l-2 border-line pb-5 pl-5">
+                          <span className={`absolute -left-[7px] top-1 h-3 w-3 rounded-full ${d.description ? 'bg-brand' : 'border-2 border-dashed border-accent-ink bg-white'}`} />
+                          <span className="ts-label">{t('day', { day: d.day })}{'nightStay' in d && d.nightStay ? ` · ${d.nightStay}` : ''}</span>
+                          {d.description ? <p className="mt-1 text-ink-secondary">{d.description}</p>
+                            : <p className="mt-1 text-accent-ink">{t('notDetailed')}</p>}
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
                 ))}
-              </ol>
+              </div>
             )}
           </section>
         </div>

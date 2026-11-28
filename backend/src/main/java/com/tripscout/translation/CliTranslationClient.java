@@ -57,7 +57,7 @@ class CliTranslationClient implements TranslationClient {
                     "--json-schema", SCHEMA, "--output-format", "json")
                     .directory(dir.toFile()).redirectInput(in.toFile()).redirectOutput(out.toFile())
                     .redirectError(ProcessBuilder.Redirect.DISCARD);
-            builder.environment().keySet().removeIf(k -> k.startsWith("TRIPSCOUT_") || k.equals("GOOGLE_DRIVE_API_KEY"));
+            builder.environment().keySet().removeIf(k -> k.startsWith("TRIPSCOUT_") || k.equals("GOOGLE_DRIVE_API_KEY") || k.equals("GOOGLE_PLACES_API_KEY"));
             Process process = builder.start();
             if (!process.waitFor(480, TimeUnit.SECONDS)) {
                 process.destroyForcibly();

@@ -25,10 +25,22 @@ public class SourceCheck {
 
     private final KunduSpecialImporter kundu;
     private final DiscoverIndiaImporter discoverIndia;
+    private final AnanyaSpecialImporter ananya;
     private final WebPages web;
+    private final SweetHappyImporter sweetHappy;
+    private final JatrikImporter jatrik;
+    private final SamratImporter samrat;
+    private final HimalayanYatraImporter himalayan;
+    private final WonderVisionImporter wonderVision;
 
     SourceCheck(JdbcClient db, Drive drive, IngestService ingest, KunduSpecialImporter kundu, WebPages web,
-                DiscoverIndiaImporter discoverIndia) {
+                DiscoverIndiaImporter discoverIndia, AnanyaSpecialImporter ananya, SweetHappyImporter sweetHappy, JatrikImporter jatrik, SamratImporter samrat, HimalayanYatraImporter himalayan, WonderVisionImporter wonderVision) {
+        this.wonderVision = wonderVision;
+        this.samrat = samrat;
+        this.himalayan = himalayan;
+        this.jatrik = jatrik;
+        this.sweetHappy = sweetHappy;
+        this.ananya = ananya;
         this.discoverIndia = discoverIndia;
         this.kundu = kundu;
         this.web = web;
@@ -116,6 +128,72 @@ public class SourceCheck {
                 failed++;
                 log.error("Discover India import FAILED: {}", e.getMessage());
                 review("SOURCE_UNREACHABLE", "S1", "source:discover-india", "Programme import failed: " + e.getMessage());
+            }
+        }
+        if (websites.contains(AnanyaSpecialImporter.BASE)) {
+            try {
+                var result = ananya.run(web);
+                unchanged += result.unchanged();
+                processed += result.processed();
+            } catch (Exception e) {
+                failed++;
+                log.error("Ananya Special import FAILED: {}", e.getMessage());
+                review("SOURCE_UNREACHABLE", "S1", "source:ananya-special", "Website import failed: " + e.getMessage());
+            }
+        }
+        if (websites.contains(SweetHappyImporter.BASE)) {
+            try {
+                var result = sweetHappy.run(web);
+                unchanged += result.unchanged();
+                processed += result.processed();
+            } catch (Exception e) {
+                failed++;
+                log.error("Sweet Happy Journey import FAILED: {}", e.getMessage());
+                review("SOURCE_UNREACHABLE", "S1", "source:sweet-happy-journey", "Website import failed: " + e.getMessage());
+            }
+        }
+        if (websites.contains(JatrikImporter.BASE)) {
+            try {
+                var result = jatrik.run(web);
+                unchanged += result.unchanged();
+                processed += result.processed();
+            } catch (Exception e) {
+                failed++;
+                log.error("Jatrik import FAILED: {}", e.getMessage());
+                review("SOURCE_UNREACHABLE", "S1", "source:jatrik", "Website import failed: " + e.getMessage());
+            }
+        }
+        if (websites.contains(SamratImporter.BASE)) {
+            try {
+                var result = samrat.run(web);
+                unchanged += result.unchanged();
+                processed += result.processed();
+            } catch (Exception e) {
+                failed++;
+                log.error("Samrat import FAILED: {}", e.getMessage());
+                review("SOURCE_UNREACHABLE", "S1", "source:samrat", "Website import failed: " + e.getMessage());
+            }
+        }
+        if (websites.contains(HimalayanYatraImporter.BASE)) {
+            try {
+                var result = himalayan.run(web);
+                unchanged += result.unchanged();
+                processed += result.processed();
+            } catch (Exception e) {
+                failed++;
+                log.error("Himalayan Yatra import FAILED: {}", e.getMessage());
+                review("SOURCE_UNREACHABLE", "S1", "source:himalayan-yatra", "Website import failed: " + e.getMessage());
+            }
+        }
+        if (websites.contains(WonderVisionImporter.BASE)) {
+            try {
+                var result = wonderVision.run(web);
+                unchanged += result.unchanged();
+                processed += result.processed();
+            } catch (Exception e) {
+                failed++;
+                log.error("Wonder Vision import FAILED: {}", e.getMessage());
+                review("SOURCE_UNREACHABLE", "S1", "source:wonder-vision", "Website import failed: " + e.getMessage());
             }
         }
         var summary = new Summary(unchanged, processed, missing, newFiles, failed);

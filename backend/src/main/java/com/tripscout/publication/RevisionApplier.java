@@ -79,6 +79,7 @@ class RevisionApplier {
         applyDepartures(variantId, today, newDates, oldDates, removed, coverage, in, changes, reviews);
         applyFares(variantId, newFares, n, newText, changes, reviews);
         applyContent(packageId, n, changes, reviews);
+        db.sql("UPDATE tour_package SET schedule = ? WHERE id = ?").params(n.datesOnRequest() ? "ON_REQUEST" : "FIXED", packageId).update();
 
         boolean changed = !changes.isEmpty();
         Decision decision = changed ? Decision.REVISION_APPLIED : Decision.NO_MATERIAL_CHANGE;

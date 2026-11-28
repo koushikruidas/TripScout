@@ -4,7 +4,8 @@ import type { SearchItem } from '@/lib/api';
 import { shortDate } from '@/lib/format';
 import { DateChips, Photo, Price } from './ui';
 
-export function TourCard({ tour }: { tour: SearchItem }) {
+export function TourCard({ tour, context = '' }: { tour: SearchItem; context?: string }) {
+  const href = `/tours/${tour.slug}${context ? `?${context}` : ''}`;
   const t = useTranslations('tour');
   const locale = useLocale();
   const place = tour.places?.[0];
@@ -17,7 +18,7 @@ export function TourCard({ tour }: { tour: SearchItem }) {
           {tour.operatorName}{tour.lastCheckedAt && <> · {t('checked', { date: shortDate(tour.lastCheckedAt, locale) })}</>}
         </span>
         <h3 className="font-display text-[22px] font-semibold leading-tight md:text-[25px]">
-          <Link href={`/tours/${tour.slug}`} className="!text-ink">{tour.name}</Link>
+          <Link href={href} className="!text-ink">{tour.name}</Link>
         </h3>
         <span className="text-sm text-ink-secondary">
           {t('days', { count: tour.durationDays })} · {tour.places?.map((p) => (locale === 'bn' && p.nameBn) || p.name).join(', ')}
@@ -29,7 +30,7 @@ export function TourCard({ tour }: { tour: SearchItem }) {
           <Price price={tour.twinPrice} />
           {tour.twinPrice && <span className="text-xs text-ink-muted">{t('priceOn', { date: shortDate(tour.twinPrice.departureDate, locale) })}</span>}
         </div>
-        <Link href={`/tours/${tour.slug}`} className="ts-btn ts-btn--primary" style={{ color: '#fff' }}>{t('view')}</Link>
+        <Link href={href} className="ts-btn ts-btn--primary" style={{ color: '#fff' }}>{t('view')}</Link>
       </div>
     </article>
   );

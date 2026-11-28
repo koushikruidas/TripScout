@@ -67,7 +67,8 @@ class ListingImporter {
                         + "WHERE sd.source_id = ? AND d.departure_date >= ? AND d.source_presence = 'CONFIRMED_IN_LATEST'")
                 .params(sourceId, Date.valueOf(today)).query(Long.class).single();
         int departures = (int) listings.stream().flatMap(l -> l.data().departures().stream()).filter(d -> !d.date().isBefore(today)).count();
-        if (departures == 0 || departures * 2L < listedBefore) {
+        boolean onlyOnRequest = !listings.isEmpty() && listings.stream().allMatch(x -> x.data().datesOnRequest());
+        if ((departures == 0 && !onlyOnRequest) || departures * 2L < listedBefore) {
             throw new IOException("Only " + departures + " departures found where " + listedBefore + " are listed; the layout may have changed");
         }
 

@@ -13,7 +13,9 @@
     "leavingSoon": "Leaving soon",
     "howWeCheck": "How we check",
     "discover": "Discover",
-    "search": "Search"
+    "search": "Search",
+    "operators": "Operators",
+    "onRequest": "Dates on request"
   },
   "footer": {
     "trust": "A discovery and comparison service — not a booking or payment platform. You contact operators directly. Our directory covers participating operators and may not include every tour in Bengal.",
@@ -104,7 +106,14 @@
     "openSource": "Open original",
     "contactOperator": "Contact operator",
     "priceOn": "price for {date}",
-    "translatedNote": "Translated automatically; switch to EN for the original."
+    "translatedNote": "Translated automatically; switch to EN for the original.",
+    "backToPlace": "Back to {place} tours",
+    "backToResults": "Back to results",
+    "everyOperator": "All {place} tours, every operator",
+    "itineraryDiffers": "{operator} lists this tour as {days} days, but the itinerary it publishes is numbered differently. It is shown as published; please confirm with the operator.",
+    "itineraryOptions": "{operator} lists this tour as {days} days and publishes {count} itineraries for it. Please ask the operator which one applies.",
+    "itineraryOption": "Itinerary {number} · {days} days",
+    "askDates": "Dates on request. Ask the operator when this tour runs."
   },
   "search": {
     "title": "Find tours",
@@ -138,7 +147,15 @@
     "summary": "{count, plural, one {# listed tour} other {# listed tours}}",
     "checked": "Last checked {date}",
     "tours": "Their tours",
-    "sources": "Where our information comes from"
+    "sources": "Where our information comes from",
+    "listTitle": "Tour operators",
+    "listedOnly": "Listed operators only. Not every operator in Bengal is here.",
+    "viewTours": "See their tours",
+    "googleTitle": "Google rating & office address",
+    "googleNote": "See their rating and reviews on Google.",
+    "googleLink": "Open in Google Maps",
+    "onRequestCount": "{count, plural, one {# tour} other {# tours}} with dates on request",
+    "googleRatingLink": "See rating on Google Maps"
   },
   "how": {
     "title": "How we check",
@@ -146,5 +163,13 @@
     "p2": "Sources are checked every night. A date that disappears from a newer version is not shown as cancelled unless the operator says so.",
     "p3": "Information is read automatically and marked as such. When something is unclear, we leave it out or say it is not stated.",
     "p4": "Under every price we say in words what it includes. Prices from different operators may include different things, so check that line before comparing."
+  },
+  "onRequest": {
+    "title": "Dates on request",
+    "lead": "These operators publish the tour without a departure date. Ask them when it runs.",
+    "badge": "Dates on request",
+    "priceOnRequest": "Price on request",
+    "none": "No tours are listed without dates right now.",
+    "browse": "See tours with dates on request"
   }
 }

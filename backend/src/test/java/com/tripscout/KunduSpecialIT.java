@@ -18,7 +18,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 /** The website importer against synthetic pages shaped like the real site. */
-@SpringBootTest(properties = {"tripscout.llm.provider=fake", "tripscout.check.enabled=false", "tripscout.storage-dir=target/it-documents"})
+@SpringBootTest(properties = {"tripscout.llm.provider=fake", "tripscout.check.enabled=false", "tripscout.storage-dir=build/it-documents"})
 @Testcontainers
 @Import(PipelineIT.Fakes.class)
 class KunduSpecialIT {
@@ -94,10 +94,12 @@ class KunduSpecialIT {
                 .hasMessageContaining("layout may have changed");
         assertThat(offers()).isEqualTo(before);
 
-        // An itinerary that doesn't match the stated length is not shown; two different stated lengths hold the listing.
+        // An itinerary that doesn't match the stated length is kept as published and marked partial;
+        // two different stated lengths hold the listing.
         WebPages good = site(List.of(a, dearer, d), List.of(a, dearer, d), RULES);
         importer.run(url -> url.contains("/tour/") ? good.get(url).replace("<div class='cell'>2</div>", "<div class='cell'>1</div>") : good.get(url));
-        assertThat(db.sql("SELECT itinerary_status FROM tour_package").query(String.class).single()).isEqualTo("UNAVAILABLE");
+        assertThat(db.sql("SELECT itinerary_status FROM tour_package").query(String.class).single()).isEqualTo("PARTIAL");
+        assertThat(db.sql("SELECT jsonb_array_length(itinerary->'data') FROM tour_package").query(Integer.class).single()).isEqualTo(2);
         importer.run(url -> url.contains("/tour/") ? good.get(url).replace("(Excluding Railfare)", "(2 Nights / 3 Days)") : good.get(url));
         assertThat(db.sql("SELECT count(*) FROM review_item WHERE kind = 'REVISION_HELD'").query(Long.class).single()).isEqualTo(1);
         assertThat(offers()).isEqualTo(before);

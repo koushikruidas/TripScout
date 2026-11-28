@@ -7,7 +7,15 @@ import java.util.List;
 public record Normalised(
         String operatorName, String packageName, Integer durationDays, String durationNote,
         List<Departure> departures, List<Fare> fares, List<Day> itinerary, boolean itineraryComplete,
-        List<String> inclusions, List<String> exclusions, List<Contact> contacts, List<Evidence> evidence) {
+        List<String> inclusions, List<String> exclusions, List<Contact> contacts, List<Evidence> evidence, boolean datesOnRequest) {
+
+    /** A tour with printed departure dates, the normal case. */
+    public Normalised(String operatorName, String packageName, Integer durationDays, String durationNote, List<Departure> departures,
+                      List<Fare> fares, List<Day> itinerary, boolean itineraryComplete, List<String> inclusions, List<String> exclusions,
+                      List<Contact> contacts, List<Evidence> evidence) {
+        this(operatorName, packageName, durationDays, durationNote, departures, fares, itinerary, itineraryComplete, inclusions,
+                exclusions, contacts, evidence, false);
+    }
 
     public enum FieldClass { CRITICAL, IMPORTANT, OPTIONAL }
 

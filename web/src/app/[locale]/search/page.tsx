@@ -3,6 +3,7 @@ import { Combobox } from '@/components/Combobox';
 import { TourCard } from '@/components/TourCard';
 import { Link } from '@/i18n/navigation';
 import { api, type SearchItem } from '@/lib/api';
+import { searchContext } from '@/lib/context';
 import { monthName, num } from '@/lib/format';
 import { destinationOptions, operatorOptions } from '@/lib/options';
 
@@ -77,7 +78,8 @@ export default async function Search({ params, searchParams }: { params: Promise
         </div>
         <p className="rounded-control border border-line px-4 py-3 text-sm">{t('priceNote')}</p>
         {result.totalItems === 0 && <p className="text-ink-secondary">{t('none')}</p>}
-        {tours.map((tour) => <TourCard key={tour.slug} tour={tour} />)}
+        {tours.map((tour) => <TourCard key={tour.slug} tour={tour} context={searchContext({ ...filters, sort })} />)}
+        <Link href="/on-request" className="ts-btn ts-btn--quiet w-fit">{(await getTranslations('onRequest'))('browse')}</Link>
       </div>
     </div>
   );

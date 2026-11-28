@@ -41,6 +41,17 @@ paths:
         '200':
           description: Operators with published tours
           content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Operator' } } } }
+  /api/v1/public/on-request:
+    get:
+      tags: [Public]
+      operationId: listOnRequest
+      parameters:
+        - { name: locale, in: query, schema: { type: string, enum: [en, bn], default: en }, description: Bengali where a checked translation exists }
+        - { name: operator, in: query, schema: { type: string, maxLength: 80 }, description: Operator slug }
+      responses:
+        '200':
+          description: Published tours whose operator prints no departure date
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/OnRequestTour' } } } }
   /api/v1/public/packages/{slug}:
     get:
       tags: [Public]
@@ -89,6 +100,22 @@ components:
         lastCheckedAt: { type: string, format: date-time }
         contacts: { type: array, items: { $ref: '#/components/schemas/Contact' } }
         sourceUrls: { type: array, items: { type: string } }
+        onRequestCount: { type: integer, description: "Tours listed without dates; not counted in tourCount" }
+        googlePlaceId: { type: string, description: "For Google's own component in the browser; no Google content is served by this API" }
+    OnRequestTour:
+      type: object
+      required: [slug, name, operatorName, operatorSlug, durationDays, places]
+      properties:
+        slug: { type: string }
+        name: { type: string }
+        operatorName: { type: string }
+        operatorSlug: { type: string }
+        durationDays: { type: integer }
+        places: { type: array, items: { $ref: '#/components/schemas/PlaceRef' } }
+        price: { $ref: '#/components/schemas/Money', description: "Lowest adult twin-sharing price, if the operator prints one" }
+        taxStatus: { type: string }
+        transportFareStatus: { type: string }
+        lastCheckedAt: { type: string, format: date-time }
     TwinPrice:
       type: object
       description: Lowest upcoming adult price on twin sharing, whatever it includes
@@ -194,6 +221,7 @@ components:
         places: { type: array, items: { $ref: '#/components/schemas/PlaceRef' } }
         verificationStatus: { type: string }
         itineraryStatus: { type: string }
+        datesOnRequest: { type: boolean }
         departures: { type: array, items: { $ref: '#/components/schemas/Departure' } }
         fares: { type: array, items: { $ref: '#/components/schemas/Fare' } }
         itinerary: { type: array, items: { $ref: '#/components/schemas/ItineraryDay' } }

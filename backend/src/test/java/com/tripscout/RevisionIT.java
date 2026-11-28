@@ -26,7 +26,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 /** Nightly check and brochure revisions against a fake Drive folder with synthetic brochures. */
 @SpringBootTest(properties = {"tripscout.llm.provider=fake", "tripscout.check.enabled=false",
-        "tripscout.rules.probation-count=0", "tripscout.storage-dir=target/it-documents"})
+        "tripscout.rules.probation-count=0", "tripscout.storage-dir=build/it-documents"})
 @Testcontainers
 @Import({PipelineIT.Fakes.class, RevisionIT.FakeDrive.class})
 class RevisionIT {

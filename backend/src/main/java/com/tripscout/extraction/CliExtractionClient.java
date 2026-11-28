@@ -47,7 +47,7 @@ class CliExtractionClient implements LlmExtractionClient {
                     .directory(dir.toFile()).redirectInput(in.toFile()).redirectOutput(out.toFile())
                     .redirectError(ProcessBuilder.Redirect.DISCARD);
             // The model process has no use for application secrets.
-            builder.environment().keySet().removeIf(k -> k.startsWith("TRIPSCOUT_") || k.equals("GOOGLE_DRIVE_API_KEY"));
+            builder.environment().keySet().removeIf(k -> k.startsWith("TRIPSCOUT_") || k.equals("GOOGLE_DRIVE_API_KEY") || k.equals("GOOGLE_PLACES_API_KEY"));
             Process process = builder.start();
             if (!process.waitFor(timeoutSeconds, TimeUnit.SECONDS)) {
                 process.destroyForcibly();

@@ -68,7 +68,8 @@ public class Publisher {
         if (n.packageName() == null) missing.add("name");
         if (placeId == null) missing.add("destination");
         if (n.durationDays() == null) missing.add("duration");
-        if (departures.stream().noneMatch(d -> !d.isBefore(today))) missing.add("upcoming departure");
+        // A source that prints no date at all may be listed as "dates on request"; passed dates are not that.
+        if (!n.datesOnRequest() && departures.stream().noneMatch(d -> !d.isBefore(today))) missing.add("upcoming departure");
 
         if (!n.itinerary().isEmpty() && !n.itineraryComplete()) reasons.add("ITINERARY_PARTIAL kept " + n.itinerary().size() + " days");
         if (n.itinerary().isEmpty()) reasons.add("ITINERARY_UNAVAILABLE");
@@ -125,6 +126,7 @@ public class Publisher {
                 .params(packageId, in.operatorId(), packageSlug, n.packageName(), n.durationDays(), n.durationNote(), itineraryStatus,
                         write(Map.of("v", 1, "data", n.itinerary())), write(Map.of("v", 1, "data", n.inclusions())),
                         write(Map.of("v", 1, "data", n.exclusions())), in.documentId()).update();
+        db.sql("UPDATE tour_package SET schedule = ? WHERE id = ?").params(n.datesOnRequest() ? "ON_REQUEST" : "FIXED", packageId).update();
         db.sql("INSERT INTO package_place VALUES (?, ?, 'PRIMARY_DESTINATION')").params(packageId, placeId).update();
         db.sql("INSERT INTO package_place SELECT DISTINCT ?::uuid, place_id, 'COVERED_DESTINATION' FROM place_alias "
                         + "WHERE position(normalized_alias IN ?) > 0 AND place_id <> ?")
@@ -260,6 +262,25 @@ public class Publisher {
             }
         }
         return published;
+    }
+
+    /**
+     * Takes an operator off the site without deleting anything: its tours are unpublished and its sources switched
+     * off, so the nightly check neither reads them again nor publishes anything new from them.
+     */
+    @Transactional
+    public int unlistOperator(String operatorSlug, String reason, String actor) {
+        UUID operator = db.sql("SELECT id FROM operator WHERE slug = ?").param(operatorSlug).query(UUID.class).single();
+        db.sql("UPDATE source SET trust_mode = 'OFF', updated_at = now() WHERE operator_id = ?").param(operator).update();
+        db.sql("DELETE FROM search_offer WHERE package_id IN (SELECT id FROM tour_package WHERE operator_id = ?)").param(operator).update();
+        db.sql("UPDATE review_item SET status = 'DISMISSED', updated_at = now() WHERE status = 'OPEN' "
+                + "AND package_id IN (SELECT id FROM tour_package WHERE operator_id = ?)").param(operator).update();
+        int unpublished = db.sql("UPDATE tour_package SET publication_status = 'UNPUBLISHED', updated_at = now() "
+                + "WHERE operator_id = ? AND publication_status IN ('PUBLISHED', 'DRAFT')").param(operator).update();
+        db.sql("INSERT INTO audit_log (id, actor, action, entity_type, entity_id, detail) "
+                        + "VALUES (?, ?, 'UNLIST_OPERATOR', 'operator', ?, jsonb_build_object('reason', ?::text, 'tours', ?::int))")
+                .params(UUID.randomUUID(), actor, operator, reason, unpublished).update();
+        return unpublished;
     }
 
     void makePublic(UUID packageId, String actor) {

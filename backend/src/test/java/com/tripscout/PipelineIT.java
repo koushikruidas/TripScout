@@ -41,7 +41,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 /** Whole slice on a real Postgres with synthetic brochures: probation, publish, idempotency, search, contract. */
-@SpringBootTest(properties = {"tripscout.llm.provider=fake", "tripscout.check.enabled=false", "tripscout.storage-dir=../backend/target/it-documents"})
+@SpringBootTest(properties = {"tripscout.llm.provider=fake", "tripscout.check.enabled=false", "tripscout.storage-dir=../backend/build/it-documents"})
 @AutoConfigureMockMvc
 @Testcontainers
 @Import(PipelineIT.Fakes.class)

@@ -2,6 +2,7 @@ package com.tripscout.ingestion;
 
 import com.tripscout.publication.Publisher;
 import com.tripscout.publication.Reviews;
+import com.tripscout.rating.GooglePlaceIds;
 import com.tripscout.translation.Translations;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,10 +21,18 @@ import org.springframework.stereotype.Component;
  *   --command=import-kundu-special [--from=<captureDir>]
  *   --command=import-discover-india [--from=<pdf>]
  *   --command=translate                                 (Bengali for anything new)
+ *   --command=import-ananya-special [--from=<captureDir>]
+ *   --command=import-sweet-happy [--from=<captureDir>]
+ *   --command=unlist-operator --operator=<slug> --reason="..."   (unpublish, stop its sources; nothing deleted)
+ *   --command=import-jatrik [--from=<captureDir>]
+ *   --command=import-samrat [--from=<captureDir>]
+ *   --command=import-himalayan-yatra [--from=<captureDir>]
+ *   --command=import-wonder-vision [--from=<captureDir>]
  *   --command=reviews                                   (list open items)
  *   --command=review --id=<id> --action=resolve|dismiss|accept-price
  *   --command=reprocess --document="<file name>"        (re-apply rules; no Drive or model call)
  *   --command=approve --slug=<slug> [--slug=...]
+ *   --command=set-google-place --operator=<slug> --place-id=<id>   (check the listing on Google Maps first)
  */
 @Component
 class Commands implements ApplicationRunner {
@@ -35,11 +44,27 @@ class Commands implements ApplicationRunner {
     private final KunduSpecialImporter kundu;
     private final WebPages web;
     private final Translations translations;
+    private final AnanyaSpecialImporter ananya;
     private final DiscoverIndiaImporter discoverIndia;
     private final Publisher publisher;
 
+    private final GooglePlaceIds placeIds;
+    private final SweetHappyImporter sweetHappy;
+    private final JatrikImporter jatrik;
+    private final SamratImporter samrat;
+    private final HimalayanYatraImporter himalayan;
+    private final WonderVisionImporter wonderVision;
+
     Commands(IngestService ingest, Drive drive, Publisher publisher, SourceCheck sourceCheck, Reviews reviews,
-             KunduSpecialImporter kundu, WebPages web, DiscoverIndiaImporter discoverIndia, Translations translations) {
+             KunduSpecialImporter kundu, WebPages web, DiscoverIndiaImporter discoverIndia, Translations translations,
+             AnanyaSpecialImporter ananya, GooglePlaceIds placeIds, SweetHappyImporter sweetHappy, JatrikImporter jatrik, SamratImporter samrat, HimalayanYatraImporter himalayan, WonderVisionImporter wonderVision) {
+        this.wonderVision = wonderVision;
+        this.samrat = samrat;
+        this.himalayan = himalayan;
+        this.jatrik = jatrik;
+        this.sweetHappy = sweetHappy;
+        this.placeIds = placeIds;
+        this.ananya = ananya;
         this.translations = translations;
         this.discoverIndia = discoverIndia;
         this.kundu = kundu;
@@ -75,6 +100,87 @@ class Commands implements ApplicationRunner {
                 if (args.containsOption("from")) discoverIndia.run(Files.readAllBytes(Path.of(one(args, "from"))));
                 else discoverIndia.run(web);
             }
+            case "import-ananya-special" -> {
+                if (!args.containsOption("from")) {
+                    ananya.run(web);
+                    break;
+                }
+                var pages = new java.util.LinkedHashMap<String, String>();
+                try (var files = Files.list(Path.of(one(args, "from")))) {
+                    for (Path f : files.filter(p -> p.getFileName().toString().startsWith("tour--")).sorted().toList()) {
+                        String slug = f.getFileName().toString().replaceAll("^tour--|\\.html$", "");
+                        pages.put("https://ananyaspecial.com/tour/" + slug + "/", Files.readString(f));
+                    }
+                }
+                ananya.run(pages);
+            }
+            case "import-sweet-happy" -> {
+                if (!args.containsOption("from")) {
+                    sweetHappy.run(web);
+                    break;
+                }
+                Path dir = Path.of(one(args, "from"));
+                var pages = new java.util.LinkedHashMap<String, String>();
+                try (var files = Files.list(dir)) {
+                    for (Path f : files.filter(p -> p.getFileName().toString().startsWith("tour--")).sorted().toList()) {
+                        String slug = f.getFileName().toString().replaceAll("^tour--|\\.html$", "");
+                        pages.put("https://sweethappyjourney.com/tour/" + slug, Files.readString(f));
+                    }
+                }
+                sweetHappy.run(Files.readString(dir.resolve("home.html")), pages);
+            }
+            case "unlist-operator" -> log.info("Unlisted {}: {} tours", one(args, "operator"),
+                    publisher.unlistOperator(one(args, "operator"), one(args, "reason"), "admin-cli"));
+            case "import-jatrik" -> {
+                if (!args.containsOption("from")) {
+                    jatrik.run(web);
+                    break;
+                }
+                var pages = new java.util.LinkedHashMap<String, String>();
+                try (var files = Files.list(Path.of(one(args, "from")))) {
+                    for (Path f : files.filter(p -> p.getFileName().toString().startsWith("package_details")).sorted().toList()) {
+                        String id = f.getFileName().toString().replaceAll("^package_details_php_tour_|\\.html$", "").replace('_', '=');
+                        pages.put("https://www.jatriktravel.com/package-details.php?tour=" + id, Files.readString(f));
+                    }
+                }
+                jatrik.run(pages);
+            }
+            case "import-samrat" -> {
+                if (!args.containsOption("from")) {
+                    samrat.run(web);
+                    break;
+                }
+                Path dir = Path.of(one(args, "from"));
+                samrat.run(Files.readString(dir.resolve("packages.html")), Files.readString(dir.resolve("terms.html")),
+                        Files.readString(dir.resolve("leaflet.html")));
+            }
+            case "import-himalayan-yatra" -> {
+                if (!args.containsOption("from")) {
+                    himalayan.run(web);
+                    break;
+                }
+                var pages = new java.util.LinkedHashMap<String, String>();
+                try (var files = Files.list(Path.of(one(args, "from")))) {
+                    for (Path f : files.filter(p -> !p.getFileName().toString().startsWith("fixed")).sorted().toList()) {
+                        pages.put("https://www.himalayan-yatra.com/tour/" + f.getFileName().toString().replace(".html", ""), Files.readString(f));
+                    }
+                }
+                himalayan.run(pages);
+            }
+            case "import-wonder-vision" -> {
+                if (!args.containsOption("from")) {
+                    wonderVision.run(web);
+                    break;
+                }
+                var pages = new java.util.LinkedHashMap<String, String>();
+                try (var files = Files.list(Path.of(one(args, "from")))) {
+                    for (Path f : files.filter(p -> p.getFileName().toString().startsWith("tour--")).sorted().toList()) {
+                        String slug = f.getFileName().toString().replaceAll("^tour--|\\.html$", "");
+                        pages.put("https://wondervision.in/package/incredible-india/" + slug + "/", Files.readString(f));
+                    }
+                }
+                wonderVision.run(pages);
+            }
             case "translate" -> log.info("{}", translations.translatePending());
             case "reprocess" -> {
                 for (String name : args.getOptionValues("document")) report(() -> ingest.reprocess(name), name);
@@ -90,6 +196,10 @@ class Commands implements ApplicationRunner {
             }
             case "approve" -> {
                 for (String slug : args.getOptionValues("slug")) log.info("Published: {}", publisher.approve(slug, "admin-cli"));
+            }
+            case "set-google-place" -> {
+                placeIds.set(one(args, "operator"), one(args, "place-id"), "admin-cli");
+                log.info("Google place ID set for {}", one(args, "operator"));
             }
             default -> throw new IllegalArgumentException("Unknown command: " + command);
         }

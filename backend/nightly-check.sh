@@ -4,4 +4,4 @@ set -euo pipefail
 cd "$(dirname "$0")"
 export PATH="$HOME/.local/bin:/usr/local/bin:/opt/homebrew/bin:$PATH"
 export GOOGLE_DRIVE_API_KEY="$(sed -n 's/^GOOGLE_DRIVE_API_KEY=//p' ../.env | tr -d ' \r"')"
-exec java -jar target/tripscout-backend-0.1.0-SNAPSHOT.jar --command=check-sources
+exec java -jar build/libs/tripscout-backend-0.1.0-SNAPSHOT.jar --command=check-sources
