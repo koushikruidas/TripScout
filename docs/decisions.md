@@ -18,7 +18,7 @@ Java 21 + Spring Boot 3 modular monolith (Spring Modulith) · PostgreSQL 16 (`pg
 | D8 | Accuracy targets | Provisional. Confirmed or revised in the M0 report, with sample sizes and intervals |
 | D9 | LLM budget | Set after the M0 cost model |
 | D10 | Domain/brand, hosting | **OPEN** |
-| D11 | Google ratings | Deferred to after launch. Only `google_place_id` stored |
+| D11 | Google ratings | **Changed 2026-11-28 (product owner):** shown in the MVP on each operator's page, in Google's own Places UI Kit component. Only `google_place_id` is stored (blueprint A8). TripScout users' own operator ratings come later (not designed) |
 
 ## Design ↔ blueprint open items R1–R16 (must be decided before M3/M4; they don't block M0)
 | # | Question | Proposal (not decided) |
@@ -51,3 +51,15 @@ Java 21 + Spring Boot 3 modular monolith (Spring Modulith) · PostgreSQL 16 (`pg
 
 ## Product owner, 2026-11-27: logo
 The header wordmark (`web/public/brand/wordmark.png`) and tab icons (`web/src/app/icon.png`, `apple-icon.png`) come from the owner's "TripScout Compass Logo". This replaces the ring-and-rails mark of DESIGN §4.9. A vector (SVG) original is still wanted; site colours have not been matched to the logo.
+
+## Operator onboarding threshold (product owner, 2026-11-28)
+Onboard West Bengal operators whose Google listing has at least 300 ratings and a rating above 3.8 (tightened the same day from "more than 300, above 3"), where their own sources give what the site needs. Checked at onboarding time only; Google ratings are never stored. It applies to listed operators too (owner, 2026-11-28): Discover India Tourism and Ananya Special were unlisted (`unlist-operator`; nothing deleted).
+
+## Operator ranking (product owner asked 2026-11-28; formula proposed by Claude, to confirm)
+Among operators passing the threshold: `score = (n × rating + 1000 × 4.0) / (n + 1000)`, so many ratings count for more than a high rating from few. Top 20 besides Kundu Special and Dolphin Travels wanted (10 if 20 is not possible). Computed at onboarding time only; ratings and scores are not stored.
+OPEN: Sweet Happy Journey (published) ranks outside the top 20.
+
+## Product owner, 2026-11-28
+- **Domestic tours only for now.** International group tours are planned for later; don't onboard or publish them yet. Today they are held only because foreign places are not in the place list, so don't add foreign place names.
+- **Every operator onboarded gets the Google rating box** on its page (as Dolphin Travels and Kundu Special). Set its `google_place_id` as part of onboarding, only where the listing's website matches the operator's; ask when it doesn't or when there are several offices.
+- **Dates on request** (2026-11-28): tours published without any date are listed in a separate section, though the product is about fixed departures (blueprint A11).

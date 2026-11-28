@@ -69,3 +69,9 @@ The design's `=` depends on the **user's selected basis** (default: per adult ·
 
 The OPEN items are listed in `docs/decisions.md` as **R1–R16** for you to decide. None of them blocks M0, which is backend-only. They must be resolved before M3 (Studio) and M4 (public site) start.
 
+
+## Added 2026-11-28 (product owner)
+- **Operators** in the desktop navigation and mobile tab bar, with a new list page `/operators`. This adds to the navigation in DESIGN §4.9; the design has no screen for the list.
+- **Google rating** on the operator page (blueprint amendment A8): Google's own component, with Google's styling and attribution inside a TripScout heading. The design has no rating element. It loads Google scripts in the visitor's browser, so the privacy notice and consent work must cover it.
+- **Dates on request** (blueprint A11): a new page, navigation item, card and operator-page section that the design does not have. They reuse the card style and the "ask" chip.
+- **Google rating on the operator list** (2026-11-28): the same component, rating and count only, on each card.

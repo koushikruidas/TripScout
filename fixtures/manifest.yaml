@@ -71,3 +71,39 @@ batches:
     note: "Approved by product owner. One multi-tour PDF."
     documents:
       - { name: "tour-program-2026-27.pdf", url: "https://discoverindiatourism.co.in/download/tour-program-2026-27.pdf", sha256: "405b91d676883471053ef3b31b723a75b88575e0d5b4b10db1875203a4bd5cbb" }
+  - id: batch-5-ananya-special
+    status: CAPTURED
+    captured_at: 2026-11-27
+    operator: ananya-special
+    note: "Requested by product owner. /tour/* pages; robots.txt allows all; no reuse restriction found."
+    capture_dir: fixtures/captures/ananya-special
+  - id: batch-6-sweet-happy-journey
+    status: CAPTURED
+    captured_at: 2026-11-28
+    operator: sweet-happy-journey
+    note: "Onboarded under the owner's rating threshold. /, /tours/domestic and /tour/* pages; no robots.txt (404); copyright notice, no reuse or crawling clause found."
+    capture_dir: fixtures/captures/sweet-happy-journey
+  - id: batch-7-jatrik-travel
+    status: CAPTURED
+    captured_at: 2026-11-28
+    operator: jatrik-travel-agency
+    note: "Onboarded under the owner's rating threshold and ranking. /, package list and package-details pages; no robots.txt (404)."
+    capture_dir: fixtures/captures/jatrik-travel
+  - id: batch-8-samrat-travels
+    status: CAPTURED
+    captured_at: 2026-11-28
+    operator: samrat-travels
+    note: "Package, terms and leaflet pages; robots.txt disallows only /wp-admin/."
+    capture_dir: fixtures/captures/samrat-travels
+  - id: batch-9-himalayan-yatra
+    status: CAPTURED
+    captured_at: 2026-11-28
+    operator: himalayan-yatra
+    note: "Fixed-departures list and four domestic tour pages; robots.txt allows crawlers."
+    capture_dir: fixtures/captures/himalayan-yatra
+  - id: batch-10-wonder-vision
+    status: CAPTURED
+    captured_at: 2026-11-28
+    operator: wonder-vision
+    note: "/package/incredible-india/ pages; robots.txt allows all."
+    capture_dir: fixtures/captures/wonder-vision

@@ -500,7 +500,7 @@ The OPEN items are listed in `docs/decisions.md` as **R1–R16** for you to deci
 2. Register the Dolphin source in PROBATION with the 6-file allowlist (admin API), trigger discovery, and follow the job stages in the DB and logs.
 3. Inspect `field_evidence` (tiers, binding, context) and the review items. Approve the probation items, then switch the source to ON.
 4. Query the public API.
-5. Run `mvn verify` (unit, Testcontainers, Modulith, contract validator) and the M0 eval report.
+5. Run `./gradlew build` (unit, Testcontainers, Modulith, contract validator) and the M0 eval report.
 6. Re-run the ingest to prove idempotency, then run the synthetic revision fixtures to prove the change-set and coverage behaviour.
 
 ---
@@ -527,3 +527,18 @@ Its date lists are in date order and write the year only when it changes; a writ
 
 ### 2026-11-27: A7 year carried forward, amends §5.8 for all sources
 A date written without a year takes the year of the last date written with one earlier in the same quoted list (the next year if its month is earlier). Only when there is none does the April-December / January-March season rule apply. Dates up to December of the season's second year are accepted.
+
+### 2026-11-28: A8 operator Google ratings in the MVP, supersedes D11 and scope item 15 for ratings
+Each operator's profile page shows Google's own Places UI Kit component (name, rating, office address), loaded by the visitor's browser. TripScout never receives, stores or caches that content. Only `operator.google_place_id` is stored, set by a person (`set-google-place`), never matched automatically. The operator list shows the rating and rating count with the same component (changed 2026-11-28, product owner), loaded as each card comes into view; the list is not ordered by rating. The component's attribution is kept; ratings are not used for ranking or structured-data markup. If it cannot load, a link to the Google Maps listing is shown. TripScout users' own ratings are a later feature and will not be merged with Google's. (An earlier same-day design that fetched ratings on the server was replaced: Google's terms do not allow storing them, and its free allowance was ten times smaller.)
+
+### 2026-11-28: A9 Samrat Travels fare basis (operator rule)
+Samrat Travels' listed "Fare" is treated as ADULT, DOUBLE (twin sharing), PER_PERSON, on the product owner's instruction; their site never says "per person". Evidence is marked OPERATOR_RULE_A9. GST and train fare are excluded as their terms state. The season (April 2026 to March 2027) is read from their leaflet pictures by a person; the importer stops if those pictures change. Himalayan Yatra needs no rule: its pages state "per person on twin sharing".
+
+### 2026-11-28: A10 tours joined away from home (Wonder Vision)
+Where a Wonder Vision page states a starting point and an ending point, the tour is that stretch only: travel to the start and from the end is marked EXCLUDED (product owner's reading; the site doesn't say it in words), and both towns appear in the tour name.
+
+### 2026-11-28: A11 tours with dates on request
+A tour whose operator prints no departure date at all may be published with `tour_package.schedule = ON_REQUEST` (product owner). It needs the same evidence otherwise, goes through probation, has no departures or search offers, is never ranked, filtered by month or counted as a departure, and appears only in a clearly marked "Dates on request" section (`GET /api/v1/public/on-request`, the operator page, the tour page). A tour whose printed dates have passed is not on request. A missing price shows as "Price on request".
+
+### 2026-11-28: A12 Wonder Vision Gujarat start town
+Their page states a Guwahati start and end, which its itinerary contradicts. On the product owner's instruction the start is Ahmedabad (day 1); no end town is shown.

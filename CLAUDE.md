@@ -26,7 +26,7 @@ Java 21 + Spring Boot 3 modular monolith (Spring Modulith) · PostgreSQL 16 (`pg
 
 ## Current phase: first vertical slice built; M0 evaluation still open
 - Read `docs/status.md` first: what works, what is missing. The owner said (2026-11-27) to build without waiting for confirmation; still ask before changing settled decisions, committing, or publishing anything externally.
-- Local JDK is 23-valhalla (owner's choice): always compile with `--release 21`. Maven is not installed.
+- Local JDK is 23-valhalla (owner's choice): always compile with `--release 21`. The backend builds with Gradle (`backend/gradlew`), not Maven.
 - **No frontend work until M3/M4.** The design is for M3 (Studio/admin) and M4 (public site).
 - Process **only the 6 allowlisted Dolphin brochures** at first. Expand to 30–40 brochures from ≥3 operators only in controlled, manifest-recorded batches (`fixtures/manifest.yaml`). No crawler, no auto-ingesting whole folders, nothing published publicly.
 - M0 deliverables and exit criteria: blueprint §13.

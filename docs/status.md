@@ -4,7 +4,7 @@ The product owner approved building before M0's exit criteria are met. **M0 is s
 
 ## Working (verified on the 6 Dolphin brochures)
 Drive or file ingest by explicit file → PDFBox text → LLM extraction → deterministic normalisation, evidence and binding checks → probation or auto-publish → PostgreSQL → `GET /search`, `GET /packages/{slug}`.
-Live run: 6/6 ingested, 19 upcoming departures, 5 itineraries complete, East Sikkim 6/8 days. Same file again → NO_CHANGE. `./mvnw verify`: 14 tests pass.
+Live run: 6/6 ingested, 19 upcoming departures, 5 itineraries complete, East Sikkim 6/8 days. Same file again → NO_CHANGE. `./gradlew build` (Gradle since 2026-11-28, previously Maven): 14 tests passed at the time.
 
 ## Revisions and nightly check (added)
 Server job at **02:00 IST** (`tripscout.check.cron`, ShedLock), or `--command=check-sources`. Compares Drive checksums; only changed files are downloaded and sent to the model. Same file changed → new dates added, missing upcoming dates hidden (`WITHDRAWN_BY_SOURCE`), price change ≤20% applied, larger one withholds the fare, >50% of dates vanishing holds the whole revision. New and missing files only raise review items. Published tours from a source still on probation are not changed.
@@ -57,3 +57,39 @@ Not done: child-charge wording isn't exposed in the API; the live fetch path has
 
 ## Bengali content (added 2026-11-27)
 Tour names, itineraries, night stays, inclusions, exclusions and operator names are translated by Claude (`--command=translate`; also after the nightly check) and stored in `translation`, keyed by source text. A translation that loses or changes a number is not used (English shown instead). Place names are hand-entered Bengali aliases. Dates and prices are formatted from data. Bengali pages say the text was translated automatically. **Not reviewed by a Bengali reader.** Uses the local Claude CLI, like extraction.
+
+## Ananya Special (added 2026-11-27) and operator search
+`--command=import-ananya-special [--from=fixtures/captures/ananya-special]`; no LLM; nightly once approved. 5 domestic tours (10 departures, Dec 2026 - Jan 2027) await probation approval; only one has a day-wise itinerary; Nepal held. Their 2027 programme was not yet published.
+Other candidates: **Bholanath Tour & Travels** (many 2027 Kolkata departures, per-person triple/double; long, varying marketing pages; needs its own importer). **Sumi Travels** (site did not respond). **Tour Times** (appears South India based). **Simana Chharia** (no price basis, stale page). Thrillophilia and Darshan excluded earlier.
+
+## Operators menu and Google ratings (added 2026-11-28)
+`/operators` lists operators with published tours; each links to its tours. The operator page shows Google's Places UI Kit component (amendment A8). Needs `GOOGLE_MAPS_BROWSER_KEY` in `.env` (website-restricted; use a separate key per environment) and a place ID per operator (`--command=set-google-place --operator=<slug> --place-id=<id>`). Set for all four; Dolphin = Sashi Bhushan Dey Street office (owner's choice). `GOOGLE_PLACES_API_KEY` is only for looking up place IDs by hand and is not used by the app. Not done: privacy notice and consent for Google scripts, daily quota in Google Cloud (owner).
+
+## Sweet Happy Journey and the rating threshold (added 2026-11-28)
+Owner's onboarding rule: operators whose Google listing has more than 300 ratings and a rating above 3. Checked live with Places Text Search (773 businesses seen, 70 passed, not all tour operators); ratings and counts were not saved. 53 websites scanned automatically; script-rendered sites read as empty and are **unverified**, not rejected.
+Onboarded: **Sweet Happy Journey** (`--command=import-sweet-happy [--from=fixtures/captures/sweet-happy-journey]`, no LLM, nightly once registered). 31 tours, 97 upcoming departures, approved by the product owner and published, with Bengali; Bhutan and Nepal held. Listing = Jadavpur office (owner confirmed). Twin/triple per head, GST and train fare excluded, inclusions/exclusions shown. No day-by-day itinerary (they publish night stays only). Season comes from the brochure file name `..._2026_27_...` linked on the home page. Live fetch path not yet run.
+Threshold now: rating above 3.8, at least 300 ratings (62 candidates besides those listed). Discover India Tourism and Ananya Special do not pass and were unlisted on the owner's instruction (`--command=unlist-operator`; tours UNPUBLISHED, sources OFF). 69 of 775 businesses passed, not all tour operators.
+Candidates not onboarded: Go Everywhere, Smiles Per Miles, TravelLive (mostly international); Himalayan Yatra (no room basis stated, see R2); Adorable Vacation (dates seen were past).
+**Open:** Discover India Tourism (published) does not meet the threshold; Ananya Special did not appear among those that passed. 
+
+## Jatrik Travel Agency (added 2026-11-28)
+`--command=import-jatrik [--from=fixtures/captures/jatrik-travel]`; no LLM; nightly once registered. 12 domestic tours, approved by the product owner and published, with Bengali; international ones held. Twin/triple and two child fares; GST and train/air fare excluded; day-wise itinerary complete on 10, partial on Rajasthan (16 days listed for a 15-day tour), none on Dooars. No inclusions list on their pages. Live fetch path not yet run; Google place ID set.
+Of the top-ranked candidates, only Jatrik was ready. Next candidates to examine: Himalayan Yatra (dated departures, no room basis: R2), Wonder Vision (domestic pages not checked).
+
+## Wider search for more operators (2026-11-28)
+52 qualifying sites crawled (sitemaps, up to 45 pages each, year-less dates accepted for screening). No further domestic operator is ready: Adorable Vacation's pages mix past and undated departures; Himalayan Yatra gives no room basis. International group tours with dates exist on TravelLive (also prices and itineraries), Smiles Per Miles and Go Everywhere (no prices seen). Owner: domestic only for now; international later.
+
+## Toward ten operators (2026-11-28; waiting on owner)
+4 listed. **Samrat Travels** (Chinsurah; passes threshold): about 25 domestic tours with dates, days and fares on the site; leaflet images state April 2026 to March 2027; train fare excluded, GST 4%; fare basis not stated as per person (needs a rule like A5); no day-wise itinerary. **Himalayan Yatra** passes; per person, no room type. **Discover India** importer ready but has 100–199 ratings. Bholanath and Ananya have under 50. Soul of Trip and Adorable pass but their dates are mostly past or unclear. samrattravels.co.in has not been imported.
+
+## Samrat Travels and Himalayan Yatra (added 2026-11-28; approved by the product owner and published)
+`--command=import-samrat` / `import-himalayan-yatra` (`[--from=fixtures/captures/...]`); no LLM; nightly once registered. Samrat: 26 domestic tours (A9 fare rule: per person, twin sharing; GST and train fare extra; no day-wise itinerary); Bhutan and Nepal held. Himalayan Yatra: 3 tours, 4 departures, complete itineraries; start Guwahati (in the name); two of them state no GST position; Pongal tour from Chennai and Kailash tours left out. Google place IDs set (website match). Live fetch paths not yet run.
+
+## Wonder Vision (added 2026-11-28; awaiting probation approval)
+Missed by the automated screening, which did not recognise "Starts from: dd/mm/yyyy"; found from the owner's link. `--command=import-wonder-vision [--from=fixtures/captures/wonder-vision]`. Only 2 of 15 India pages state a date and price (Kashmir 27/03/2027, Ladakh 30/05/2027). Not listed: A 2 Z Trip (customised holidays, no dates), Smiles Per Miles domestic page (titles only), Roy Tour and Travels (Facebook only). Google place ID set (website match). Names show start and end towns and travel to/from them is marked extra (A10); only the quick itinerary is used. Approved.
+
+## Dates on request (added 2026-11-28, amendment A11)
+Page `/on-request`, nav item, section on the operator page. Wonder Vision approved and published: 2 dated, 13 undated tours (Gujarat start corrected to Ahmedabad, A12; Rajasthan's earlier hold was a parser bug, fixed). Not covered by automated tests. A 2 Z Trip: owner said leave it.
+
+## Ratings on the operator list (added 2026-11-28)
+Each card shows Google's component with rating and count. Every card viewed is one billed Places UI Kit request, on top of the operator page.
