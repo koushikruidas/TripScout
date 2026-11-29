@@ -16,7 +16,7 @@ export function Includes({ price, className = 'text-xs text-ink-muted' }: { pric
 }
 
 /** "compact" is for tight lists next to a panel that already spells out the inclusions. */
-export function Price({ price, size = 'card' }: { price?: (Priced & { price: { amountMinor: number } }) | null; size?: 'card' | 'row' | 'compact' }) {
+export function Price({ price, size = 'card' }: { price?: (Priced & { price: { amountMinor: number }; triplePrice?: { amountMinor: number } }) | null; size?: 'card' | 'row' | 'compact' }) {
   const t = useTranslations('price');
   const locale = useLocale();
   if (!price) return <span className="text-sm text-ink-muted">{t('unavailable')}</span>;
@@ -24,6 +24,7 @@ export function Price({ price, size = 'card' }: { price?: (Priced & { price: { a
     <span className="flex flex-col gap-1">
       <span className={`ts-data font-semibold ${size === 'card' ? 'text-2xl' : 'text-lg'}`}>{money(price.price.amountMinor, locale)}</span>
       {size === 'card' && <span className="text-xs text-ink-muted">{t('perAdultTwin')}</span>}
+      {size === 'card' && price.triplePrice && <span className="text-sm text-ink-secondary">{t('tripleRoom', { price: money(price.triplePrice.amountMinor, locale) })}</span>}
       {size !== 'compact' && <Includes price={price} />}
     </span>
   );

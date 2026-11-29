@@ -14,8 +14,7 @@
     "howWeCheck": "How we check",
     "discover": "Discover",
     "search": "Search",
-    "operators": "Operators",
-    "onRequest": "Dates on request"
+    "operators": "Operators"
   },
   "footer": {
     "trust": "A discovery and comparison service — not a booking or payment platform. You contact operators directly. Our directory covers participating operators and may not include every tour in Bengal.",
@@ -53,7 +52,7 @@
   },
   "price": {
     "unavailable": "Price not published — ask the operator",
-    "perAdultTwin": "per adult, twin room",
+    "perAdultTwin": "per adult, double shared room",
     "perPerson": "per person",
     "taxIncluded": "GST included",
     "taxExtra": "GST extra",
@@ -61,7 +60,8 @@
     "travelIncluded": "travel fare included",
     "travelExtra": "train/air fare extra",
     "travelUnknown": "call to confirm travel fare",
-    "travelPartly": "airfare partly included"
+    "travelPartly": "airfare partly included",
+    "tripleRoom": "Triple shared room: {price}"
   },
   "availability": {
     "ask": "Ask operator",
@@ -87,8 +87,8 @@
     "seatNote": "Seat notes are operator-reported, not live.",
     "noDates": "No upcoming departures listed.",
     "noFare": "No price is published for this date. Please ask the operator.",
-    "occupancy_DOUBLE": "Adult · twin sharing",
-    "occupancy_TRIPLE": "Adult · triple sharing",
+    "occupancy_DOUBLE": "Adult · double shared room",
+    "occupancy_TRIPLE": "Adult · triple shared room",
     "occupancy_SINGLE": "Adult · single room",
     "child": "Child",
     "ageRange": "{min}–{max} years",
@@ -113,7 +113,10 @@
     "itineraryDiffers": "{operator} lists this tour as {days} days, but the itinerary it publishes is numbered differently. It is shown as published; please confirm with the operator.",
     "itineraryOptions": "{operator} lists this tour as {days} days and publishes {count} itineraries for it. Please ask the operator which one applies.",
     "itineraryOption": "Itinerary {number} · {days} days",
-    "askDates": "Dates on request. Ask the operator when this tour runs."
+    "askDates": "Dates on request. Ask the operator when this tour runs.",
+    "backTo": "Back to {page}",
+    "backHome": "Back to home",
+    "backOnRequest": "Back to dates on request"
   },
   "search": {
     "title": "Find tours",
@@ -134,14 +137,15 @@
     "none": "No listed tour matches. Try fewer filters.",
     "typeToSearch": "Type to search",
     "noMatch": "No match",
-    "priceNote": "Prices are per adult, twin sharing. They include different things: check the line under each, and confirm with the operator."
+    "priceNote": "Prices are per adult, double shared room; a triple room price is shown where published. They include different things: check the line under each, and confirm with the operator."
   },
   "destination": {
     "summary": "{tours} listed tours · {departures} upcoming dates · {operators} operators",
     "when": "When groups go",
     "tours": "Tours",
     "operators": "Who runs these tours",
-    "listedOnly": "Listed operators only."
+    "listedOnly": "Listed operators only.",
+    "allDestinations": "All destinations"
   },
   "operator": {
     "summary": "{count, plural, one {# listed tour} other {# listed tours}}",
@@ -155,7 +159,20 @@
     "googleNote": "See their rating and reviews on Google.",
     "googleLink": "Open in Google Maps",
     "onRequestCount": "{count, plural, one {# tour} other {# tours}} with dates on request",
-    "googleRatingLink": "See rating on Google Maps"
+    "googleRatingLink": "See rating on Google Maps",
+    "allOperators": "All operators",
+    "goesTo": "Goes to",
+    "sortName": "Name (A to Z)",
+    "sortTours": "Most tours",
+    "apply": "Show operators",
+    "filterAndSort": "Filter and sort",
+    "count": "{count, plural, one {# operator} other {# operators}}",
+    "matching": "{count, plural, one {# matching tour} other {# matching tours}}",
+    "next": "Next departure {date}",
+    "noneMatch": "No listed operator matches. Try another destination or month.",
+    "filteredBy": "Showing only: {filters}",
+    "showAll": "Show all their tours",
+    "noneForFilter": "No listed tour of this operator matches."
   },
   "how": {
     "title": "How we check",

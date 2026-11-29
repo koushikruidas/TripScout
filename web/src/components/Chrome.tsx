@@ -13,7 +13,7 @@ function Logo() {
   );
 }
 
-const NAV = [['findTours', '/search'], ['destinations', '/destinations'], ['operators', '/operators'], ['leavingSoon', '/search?sort=DEPARTURE'], ['onRequest', '/on-request'], ['howWeCheck', '/how-we-check']] as const;
+const NAV = [['findTours', '/search'], ['destinations', '/destinations'], ['operators', '/operators'], ['leavingSoon', '/search?sort=DEPARTURE'], ['howWeCheck', '/how-we-check']] as const;
 
 export function Header() {
   const t = useTranslations('nav');

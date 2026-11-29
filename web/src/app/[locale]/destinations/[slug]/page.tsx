@@ -27,6 +27,9 @@ export default async function DestinationPage({ params }: { params: Promise<{ lo
   const operators = [...new Map(result.items.map((i) => [i.operatorSlug!, i.operatorName])).entries()];
   return (
     <div className="wrap flex flex-col gap-10 pt-8">
+      <nav aria-label={t('allDestinations')} className="-mb-4">
+        <Link href="/destinations" className="ts-btn ts-btn--secondary">← {t('allDestinations')}</Link>
+      </nav>
       <header className="flex flex-col gap-4">
         <Photo places={[destination.slug]} caption={name} priority sizes="100vw" className="h-52 rounded-hero md:h-[420px]" />
         <h1 className="font-display text-[32px] font-extrabold md:text-[60px]">{name}</h1>
@@ -48,7 +51,7 @@ export default async function DestinationPage({ params }: { params: Promise<{ lo
       </section>
       <section className="flex flex-col gap-3">
         <h2 className="font-display text-[22px] font-extrabold md:text-3xl">{t('tours')}</h2>
-        {result.items.map((tour) => <TourCard key={tour.slug} tour={tour} context={searchContext({ destination: slug })} />)}
+        {result.items.map((tour) => <TourCard key={tour.slug} tour={tour} context={searchContext({ from: 'destination', destination: slug })} />)}
       </section>
       <section className="flex flex-col gap-3">
         <h2 className="font-display text-[22px] font-extrabold md:text-3xl">{t('operators')}</h2>

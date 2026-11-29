@@ -78,7 +78,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <h2 className="font-display text-[22px] font-extrabold md:text-[44px]">{t('upcomingTitle')}</h2>
         <div className="ts-card divide-y divide-line">
           {result.items.slice(0, 8).map((i) => (
-            <Link key={i.slug} href={`/tours/${i.slug}`} className="grid grid-cols-[72px_1fr] items-center gap-4 p-4 !text-ink md:grid-cols-[110px_1fr_240px]">
+            <Link key={i.slug} href={`/tours/${i.slug}?from=home`} className="grid grid-cols-[72px_1fr] items-center gap-4 p-4 !text-ink md:grid-cols-[110px_1fr_240px]">
               <span className="flex flex-col"><span className="ts-data text-[17px] font-semibold">{dayMonth(i.nextDepartureDate!, locale)}</span><span className="text-xs text-ink-muted">{weekday(i.nextDepartureDate!, locale)}</span></span>
               <span className="min-w-0"><span className="block font-semibold">{i.name}</span><span className="text-sm text-ink-muted">{i.operatorName} · {tt('days', { count: i.durationDays })}</span></span>
               <span className="col-start-2 md:col-start-3 md:justify-self-end"><Price price={i.nextTwinPrice} size="row" /></span>

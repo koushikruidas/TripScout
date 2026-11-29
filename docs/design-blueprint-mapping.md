@@ -73,5 +73,7 @@ The OPEN items are listed in `docs/decisions.md` as **R1–R16** for you to deci
 ## Added 2026-11-28 (product owner)
 - **Operators** in the desktop navigation and mobile tab bar, with a new list page `/operators`. This adds to the navigation in DESIGN §4.9; the design has no screen for the list.
 - **Google rating** on the operator page (blueprint amendment A8): Google's own component, with Google's styling and attribution inside a TripScout heading. The design has no rating element. It loads Google scripts in the visitor's browser, so the privacy notice and consent work must cover it.
-- **Dates on request** (blueprint A11): a new page, navigation item, card and operator-page section that the design does not have. They reuse the card style and the "ask" chip.
+- **Dates on request** (blueprint A11): a new page, card and operator-page section that the design does not have (the navigation item was removed 2026-11-29 by the owner; the search page links to it). They reuse the card style and the "ask" chip.
 - **Google rating on the operator list** (2026-11-28): the same component, rating and count only, on each card.
+- **Price wording and back navigation** (2026-11-29, product owner): "double shared room" replaces "twin room", with the triple-room price on its own line; "back" on a tour returns to the page it was opened from, and operator and destination pages have a back button to their lists.
+- **Operator list sort and filter** (2026-11-29, product owner): by destination and month; sort by name, next departure or tour count. No sort by Google rating: it was tried the same day and removed by the owner, as it needs a costlier Google service.

@@ -113,6 +113,7 @@ components:
         durationDays: { type: integer }
         places: { type: array, items: { $ref: '#/components/schemas/PlaceRef' } }
         price: { $ref: '#/components/schemas/Money', description: "Lowest adult twin-sharing price, if the operator prints one" }
+        triplePrice: { $ref: '#/components/schemas/Money' }
         taxStatus: { type: string }
         transportFareStatus: { type: string }
         lastCheckedAt: { type: string, format: date-time }
@@ -122,6 +123,7 @@ components:
       required: [price, taxStatus, transportFareStatus, departureDate]
       properties:
         price: { $ref: '#/components/schemas/Money' }
+        triplePrice: { $ref: '#/components/schemas/Money', description: "Adult in a triple shared room, same departure, if published" }
         taxStatus: { type: string }
         transportFareStatus: { type: string }
         transportNote: { type: string, description: "Operator wording when travel is partly included" }

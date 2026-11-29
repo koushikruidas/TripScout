@@ -139,7 +139,9 @@ class PublicController implements PublicApi {
 
     /** Lowest adult twin-sharing price among departures in [from, to), with the date it belongs to. */
     private Optional<TwinPrice> twinPrice(UUID packageId, LocalDate from, LocalDate to) {
-        return db.sql("SELECT f.amount_minor, f.currency, f.tax_status, f.transport_fare_status, o.departure_date, f.transport_note FROM search_offer o "
+        return db.sql("SELECT f.amount_minor, f.currency, f.tax_status, f.transport_fare_status, o.departure_date, f.transport_note, "
+                        + "(SELECT min(f3.amount_minor) FROM search_offer o3 JOIN fare_option f3 ON f3.id = o3.fare_id WHERE o3.departure_id = o.departure_id "
+                        + "AND f3.passenger_type = 'ADULT' AND f3.occupancy = 'TRIPLE') FROM search_offer o "
                         + "JOIN fare_option f ON f.id = o.fare_id WHERE o.package_id = ? AND o.departure_date >= ? AND o.departure_date < ? "
                         + "AND f.passenger_type = 'ADULT' AND f.occupancy = 'DOUBLE' ORDER BY f.amount_minor, o.departure_date LIMIT 1")
                 .params(packageId, Date.valueOf(from), Date.valueOf(to == null ? LocalDate.of(9999, 1, 1) : to))
@@ -147,6 +149,8 @@ class PublicController implements PublicApi {
                     var price = new TwinPrice(new Money(rs.getLong(1), rs.getString(2).strip()), rs.getString(3), rs.getString(4),
                             rs.getDate(5).toLocalDate());
                     price.setTransportNote(rs.getString(6));
+                    long triple = rs.getLong(7);
+                    if (!rs.wasNull()) price.setTriplePrice(new Money(triple, rs.getString(2).strip()));
                     return price;
                 })
                 .optional();
@@ -251,6 +255,9 @@ class PublicController implements PublicApi {
                                 t.setTransportFareStatus(f.getString(4));
                                 return t;
                             }).optional();
+                    db.sql("SELECT min(f.amount_minor) FROM fare_option f JOIN package_variant v ON v.id = f.variant_id WHERE v.package_id = ? "
+                                    + "AND f.publication_state = 'PUBLISHED' AND f.passenger_type = 'ADULT' AND f.occupancy = 'TRIPLE' HAVING count(*) > 0")
+                            .param(id).query(Long.class).optional().ifPresent(a -> t.setTriplePrice(new Money(a, "INR")));
                     return t;
                 }).list();
         if ("bn".equals(locale)) localiser.onRequest(list);

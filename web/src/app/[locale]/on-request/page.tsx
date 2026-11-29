@@ -21,7 +21,7 @@ export default async function OnRequestPage({ params }: { params: Promise<{ loca
         <p className="text-ink-secondary">{t('lead')}</p>
       </header>
       {tours.length === 0 && <p className="text-ink-muted">{t('none')}</p>}
-      {tours.map((tour) => <OnRequestCard key={tour.slug} tour={tour} />)}
+      {tours.map((tour) => <OnRequestCard key={tour.slug} tour={tour} context="from=on-request" />)}
     </div>
   );
 }

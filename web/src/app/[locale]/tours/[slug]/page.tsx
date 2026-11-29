@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Availability, ContactButtons, Includes, Photo, Price } from '@/components/ui';
 import { Link } from '@/i18n/navigation';
+import { operatorFilters, withQuery } from '@/lib/operatorFilters';
 import { api, type Fare } from '@/lib/api';
 import { searchContext } from '@/lib/context';
 import { dayMonth, httpHref, longDate, money, shortDate, telHref, weekday } from '@/lib/format';
@@ -33,10 +34,20 @@ export default async function Tour({ params, searchParams }: Props) {
   const place = tour.places?.[0];
   const searched = nameOf(came.get('destination'));
   const operatorOnly = came.has('operator');
+  // "Back" returns to the page the visitor opened this tour from; without a known one, to search.
+  const from = came.get('from');
+  const back = from === 'operator' && came.get('operator') === tour.operatorSlug
+    // The operator page's own filters travel with the link, so they are restored too.
+    ? { href: withQuery(`/operators/${tour.operatorSlug}`, operatorFilters(query)), text: t('backTo', { page: tour.operatorName }) }
+    : from === 'destination' && searched ? { href: `/destinations/${came.get('destination')}`, text: t('backTo', { page: searched }) }
+    : from === 'home' ? { href: '/', text: t('backHome') }
+    : from === 'on-request' ? { href: '/on-request', text: t('backOnRequest') }
+    : { href: context ? `/search?${context}` : '/search', text: context ? (searched ? t('backToPlace', { place: searched }) : t('backToResults')) : t('back') };
   // Offer "every operator" for the searched destination, else the tour's own, unless back already shows exactly that.
   const everyId = searched ? came.get('destination')! : place?.slug;
   const every = nameOf(everyId);
-  const showEvery = every && !(searched && !operatorOnly && !came.has('month') && !came.has('maxDays'));
+  // Not needed when back already leads to exactly that list.
+  const showEvery = every && !(came.get('from') !== 'destination' && searched && !operatorOnly && !came.has('month') && !came.has('maxDays'));
   const selected = tour.departures.find((d) => d.date === wanted) ?? tour.departures[0];
 
   // Fares tied to one date apply to that date only; the rest apply to every date.
@@ -66,9 +77,7 @@ export default async function Tour({ params, searchParams }: Props) {
   return (
     <div className="wrap flex flex-col gap-6 pb-24 pt-6 md:pb-0">
       <nav className="flex flex-wrap items-center gap-2" aria-label={t('back')}>
-        <Link href={context ? `/search?${context}` : '/search'} className="ts-btn ts-btn--secondary">
-          ← {context ? (searched ? t('backToPlace', { place: searched }) : t('backToResults')) : t('back')}
-        </Link>
+        <Link href={back.href} className="ts-btn ts-btn--secondary">← {back.text}</Link>
         {showEvery && <Link href={`/search?destination=${everyId}`} className="ts-btn ts-btn--quiet">{t('everyOperator', { place: every })}</Link>}
       </nav>
       <Photo places={tour.places?.map((p) => p.slug) ?? []} caption={tour.places?.map((p) => p.name).join(', ') ?? tour.name} priority sizes="(max-width: 1280px) 100vw, 1200px" className="h-52 rounded-card md:h-[380px]" />

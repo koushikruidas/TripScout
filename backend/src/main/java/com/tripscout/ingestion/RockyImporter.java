@@ -118,8 +118,8 @@ public class RockyImporter {
         if (departures.isEmpty()) return null;
 
         String tax = gstLine != null ? "EXCLUDED" : "UNKNOWN";
-        // Their terms are unclear about train fare, so it stays unknown unless the price line says air fare is extra.
-        String travel = priceLine.matches("(?i).*AIR FARE EXTRA.*") ? "EXCLUDED" : "UNKNOWN";
+        // Their terms are unclear about train fare, so it stays unknown unless the price line adds air fare ("+ AIR FARE").
+        String travel = priceLine.matches("(?i).*(AIR ?FARE EXTRA|\\+ *AIR ?FARE).*") ? "EXCLUDED" : "UNKNOWN";
         var fares = new ArrayList<Normalised.Fare>();
         Matcher f = FARE.matcher(priceLine);
         while (f.find()) {
