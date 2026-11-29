@@ -11,3 +11,4 @@ Subjects: hero (Dal Lake), andaman, arunachal-pradesh, dwarka, goa, gujarat, guw
 23 more generated the same day. Pondicherry, Varanasi and Vaishno Devi contain lettering invented by the model (shop sign, ghat sign, flag): check or crop before launch.
 
 26 more on 2026-11-28 (same method and rules, with "no lettering or signs" added): south-india, north-india, northeast-india, meghalaya, assam, nagaland, darjeeling, west-bengal, sundarbans, purulia, ladakh, kinnaur, spiti-valley, kumaon, garhwal, andhra-pradesh, araku-valley, rajahmundry, ooty, coorg, lonavala, shirdi, deoghar, ranchi, daringbadi, prayagraj. No lettering seen. Shirdi is a generic temple scene, not the Sai Baba Samadhi Mandir; region pictures (north, south, northeast) show one scene from that region.
+2 more on 2026-11-29, same method and rules: jagdalpur (Chitrakote Falls), kaushani.

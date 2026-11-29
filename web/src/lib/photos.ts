@@ -1,4 +1,4 @@
-/** Files in public/photos, by place slug. AI-generated (ChatGPT, 2026-11-27 and 28); see docs/image-credits.md. */
+/** Files in public/photos, by place slug. AI-generated (ChatGPT, 2026-11-27 to 29); see docs/image-credits.md. */
 export const PHOTOS = new Set([
   'agra',
   'andaman',
@@ -23,10 +23,12 @@ export const PHOTOS = new Set([
   'hero',
   'himachal-pradesh',
   'hyderabad',
+  'jagdalpur',
   'jaisalmer',
   'kanyakumari',
   'karnataka',
   'kashmir',
+  'kaushani',
   'kaziranga',
   'kerala',
   'kinnaur',
