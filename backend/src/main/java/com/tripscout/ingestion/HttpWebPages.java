@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 /** Slow, identified, HTTPS-only fetching from an allow-list of operator hosts (also guards against SSRF). */
 @Component
 class HttpWebPages implements WebPages {
-    private static final Set<String> HOSTS = Set.of("kunduspecial.co.in", "discoverindiatourism.co.in", "ananyaspecial.com", "sweethappyjourney.com", "www.jatriktravel.com", "samrattravels.co.in", "www.himalayan-yatra.com", "wondervision.in");
+    private static final Set<String> HOSTS = Set.of("kunduspecial.co.in", "discoverindiatourism.co.in", "ananyaspecial.com", "sweethappyjourney.com", "www.jatriktravel.com", "samrattravels.co.in", "www.himalayan-yatra.com", "wondervision.in", "rockytourandtravels.com");
     private static final Duration SPACING = Duration.ofSeconds(3);
     private static final int MAX_BYTES = 5 * 1024 * 1024;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).build(); // no redirects

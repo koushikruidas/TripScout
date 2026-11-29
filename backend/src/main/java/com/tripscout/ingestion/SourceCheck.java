@@ -32,9 +32,11 @@ public class SourceCheck {
     private final SamratImporter samrat;
     private final HimalayanYatraImporter himalayan;
     private final WonderVisionImporter wonderVision;
+    private final RockyImporter rocky;
 
     SourceCheck(JdbcClient db, Drive drive, IngestService ingest, KunduSpecialImporter kundu, WebPages web,
-                DiscoverIndiaImporter discoverIndia, AnanyaSpecialImporter ananya, SweetHappyImporter sweetHappy, JatrikImporter jatrik, SamratImporter samrat, HimalayanYatraImporter himalayan, WonderVisionImporter wonderVision) {
+                DiscoverIndiaImporter discoverIndia, AnanyaSpecialImporter ananya, SweetHappyImporter sweetHappy, JatrikImporter jatrik, SamratImporter samrat, HimalayanYatraImporter himalayan, WonderVisionImporter wonderVision, RockyImporter rocky) {
+        this.rocky = rocky;
         this.wonderVision = wonderVision;
         this.samrat = samrat;
         this.himalayan = himalayan;
@@ -194,6 +196,17 @@ public class SourceCheck {
                 failed++;
                 log.error("Wonder Vision import FAILED: {}", e.getMessage());
                 review("SOURCE_UNREACHABLE", "S1", "source:wonder-vision", "Website import failed: " + e.getMessage());
+            }
+        }
+        if (websites.contains(RockyImporter.BASE)) {
+            try {
+                var result = rocky.run(web);
+                unchanged += result.unchanged();
+                processed += result.processed();
+            } catch (Exception e) {
+                failed++;
+                log.error("Rocky import FAILED: {}", e.getMessage());
+                review("SOURCE_UNREACHABLE", "S1", "source:rocky", "Website import failed: " + e.getMessage());
             }
         }
         var summary = new Summary(unchanged, processed, missing, newFiles, failed);

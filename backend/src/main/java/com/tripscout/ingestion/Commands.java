@@ -28,6 +28,7 @@ import org.springframework.stereotype.Component;
  *   --command=import-samrat [--from=<captureDir>]
  *   --command=import-himalayan-yatra [--from=<captureDir>]
  *   --command=import-wonder-vision [--from=<captureDir>]
+ *   --command=import-rocky [--from=<captureDir>]
  *   --command=reviews                                   (list open items)
  *   --command=review --id=<id> --action=resolve|dismiss|accept-price
  *   --command=reprocess --document="<file name>"        (re-apply rules; no Drive or model call)
@@ -54,10 +55,12 @@ class Commands implements ApplicationRunner {
     private final SamratImporter samrat;
     private final HimalayanYatraImporter himalayan;
     private final WonderVisionImporter wonderVision;
+    private final RockyImporter rocky;
 
     Commands(IngestService ingest, Drive drive, Publisher publisher, SourceCheck sourceCheck, Reviews reviews,
              KunduSpecialImporter kundu, WebPages web, DiscoverIndiaImporter discoverIndia, Translations translations,
-             AnanyaSpecialImporter ananya, GooglePlaceIds placeIds, SweetHappyImporter sweetHappy, JatrikImporter jatrik, SamratImporter samrat, HimalayanYatraImporter himalayan, WonderVisionImporter wonderVision) {
+             AnanyaSpecialImporter ananya, GooglePlaceIds placeIds, SweetHappyImporter sweetHappy, JatrikImporter jatrik, SamratImporter samrat, HimalayanYatraImporter himalayan, WonderVisionImporter wonderVision, RockyImporter rocky) {
+        this.rocky = rocky;
         this.wonderVision = wonderVision;
         this.samrat = samrat;
         this.himalayan = himalayan;
@@ -180,6 +183,21 @@ class Commands implements ApplicationRunner {
                     }
                 }
                 wonderVision.run(pages);
+            }
+            case "import-rocky" -> {
+                if (!args.containsOption("from")) {
+                    rocky.run(web);
+                    break;
+                }
+                Path dir = Path.of(one(args, "from"));
+                var pages = new java.util.LinkedHashMap<String, String>();
+                try (var files = Files.list(dir)) {
+                    for (Path f : files.filter(p -> p.getFileName().toString().startsWith("tour--")).sorted().toList()) {
+                        String slug = f.getFileName().toString().replaceAll("^tour--|\\.html$", "");
+                        pages.put("https://rockytourandtravels.com/tour/" + slug + "/", Files.readString(f));
+                    }
+                }
+                rocky.run(pages, Files.readString(dir.resolve("terms-and-condition.html")));
             }
             case "translate" -> log.info("{}", translations.translatePending());
             case "reprocess" -> {

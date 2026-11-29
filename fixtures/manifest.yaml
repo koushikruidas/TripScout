@@ -107,3 +107,9 @@ batches:
     operator: wonder-vision
     note: "/package/incredible-india/ pages; robots.txt allows all."
     capture_dir: fixtures/captures/wonder-vision
+  - id: batch-11-rocky-tour
+    status: CAPTURED
+    captured_at: 2026-11-29
+    operator: rocky-tour-travels
+    note: "/tour/* and terms pages; robots.txt disallows only /wp-admin/."
+    capture_dir: fixtures/captures/rocky-tour

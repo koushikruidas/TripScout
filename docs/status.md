@@ -93,3 +93,6 @@ Page `/on-request`, nav item, section on the operator page. Wonder Vision approv
 
 ## Ratings on the operator list (added 2026-11-28)
 Each card shows Google's component with rating and count. Every card viewed is one billed Places UI Kit request, on top of the operator page.
+
+## Rocky Tour & Travels and the last re-check (2026-11-29)
+`--command=import-rocky [--from=fixtures/captures/rocky-tour]`; 18 domestic tours, approved by the product owner and published (2026-11-29); international and Lakshadweep (title and length disagree) held. Twin/triple and child fares; GST extra per their terms; train fare UNKNOWN (terms unclear); no itineraries. Only dates from the first one written with a year are used. Google place ID set (website match). Not listable: Travel Chhuti Chhuti and Adorable Vacation (dates passed), Soul of Trip (2026 dates passed), Bengal Tour Plans (per-city enquiry packages, not group tours).
