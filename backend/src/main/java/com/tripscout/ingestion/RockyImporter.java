@@ -59,11 +59,18 @@ public class RockyImporter {
         String rules = squash(Jsoup.parse(terms).text().replace(' ', ' '));
         Matcher gst = Pattern.compile("(?i)\\d+% GST Applicable").matcher(rules);
         String gstLine = gst.find() ? gst.group() : null;
+        // What their terms say the price covers, in their words, for every tour.
+        Matcher covers = Pattern.compile("All inclusive viz[^(]*").matcher(rules);
+        Matcher except = Pattern.compile("\\(except ([^.)]*?(?:charges|fees))[.)]").matcher(rules);
+        List<String> inclusions = covers.find() ? List.of(covers.group().strip()) : List.of();
+        var exclusions = new ArrayList<String>();
+        if (except.find()) exclusions.add(except.group(1).strip());
+        if (gstLine != null) exclusions.add(gstLine);
         var found = new ArrayList<ListingImporter.Listing>();
         var skipped = new ArrayList<String>();
         for (var page : pages.entrySet()) {
             Document doc = Jsoup.parse(page.getValue());
-            var data = read(doc, gstLine);
+            var data = read(doc, gstLine, inclusions, exclusions);
             if (data == null) {
                 skipped.add(page.getKey().replace(BASE + "/tour/", "").replace("/", ""));
                 continue;
@@ -86,7 +93,7 @@ public class RockyImporter {
         return null;
     }
 
-    private Normalised read(Document doc, String gstLine) {
+    private Normalised read(Document doc, String gstLine, List<String> inclusions, List<String> exclusions) {
         Element heading = doc.selectFirst(".single-tour-inner h2");
         String length = line(doc, "clock");
         String priceLine = line(doc, "user-friends");
@@ -145,11 +152,21 @@ public class RockyImporter {
             fares.add(new Normalised.Fare(passenger, occupancy, min, max, null, amount, tax, travel, e, null, null));
         }
 
+        // Some pages carry a "Tour Programme" table: Day N, then what happens.
+        var itinerary = new ArrayList<Normalised.Day>();
+        for (Element row : doc.select(".table-container table tr")) {
+            var cells = row.select("td");
+            if (cells.size() < 2) continue;
+            Matcher day = Pattern.compile("(?i)^Day\\s*0?(\\d{1,2})$").matcher(squash(cells.get(0).text().replace('\u00a0', ' ')).strip());
+            String words = squash(cells.get(1).text().replace('\u00a0', ' ')).strip();
+            if (day.matches() && !words.isEmpty()) itinerary.add(new Normalised.Day(Integer.parseInt(day.group(1)), words, null));
+        }
+
         var contacts = new ArrayList<Normalised.Contact>();
         doc.select("a[href^=tel:]").stream().map(a -> a.attr("href").substring(4).strip()).distinct()
                 .forEach(p -> contacts.add(new Normalised.Contact("PHONE", p)));
         contacts.add(new Normalised.Contact("WEBSITE", BASE));
-        return new Normalised(NAME, name, days, "STATED", departures, fares, List.of(), false, List.of(), List.of(), contacts, evidence);
+        return new Normalised(NAME, name, days, "STATED", departures, fares, itinerary, days != null && itinerary.size() == days, inclusions, exclusions, contacts, evidence);
     }
 
     /**

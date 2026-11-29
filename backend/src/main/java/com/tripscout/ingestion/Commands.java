@@ -29,6 +29,8 @@ import org.springframework.stereotype.Component;
  *   --command=import-himalayan-yatra [--from=<captureDir>]
  *   --command=import-wonder-vision [--from=<captureDir>]
  *   --command=import-rocky [--from=<captureDir>]
+ *   --command=import-kinghills [--from=<captureDir>]
+ *   --command=import-southern [--from=<captureDir>]
  *   --command=reviews                                   (list open items)
  *   --command=review --id=<id> --action=resolve|dismiss|accept-price
  *   --command=reprocess --document="<file name>"        (re-apply rules; no Drive or model call)
@@ -56,10 +58,14 @@ class Commands implements ApplicationRunner {
     private final HimalayanYatraImporter himalayan;
     private final WonderVisionImporter wonderVision;
     private final RockyImporter rocky;
+    private final KinghillsImporter kinghills;
+    private final SouthernImporter southern;
 
     Commands(IngestService ingest, Drive drive, Publisher publisher, SourceCheck sourceCheck, Reviews reviews,
              KunduSpecialImporter kundu, WebPages web, DiscoverIndiaImporter discoverIndia, Translations translations,
-             AnanyaSpecialImporter ananya, GooglePlaceIds placeIds, SweetHappyImporter sweetHappy, JatrikImporter jatrik, SamratImporter samrat, HimalayanYatraImporter himalayan, WonderVisionImporter wonderVision, RockyImporter rocky) {
+             AnanyaSpecialImporter ananya, GooglePlaceIds placeIds, SweetHappyImporter sweetHappy, JatrikImporter jatrik, SamratImporter samrat, HimalayanYatraImporter himalayan, WonderVisionImporter wonderVision, RockyImporter rocky, KinghillsImporter kinghills, SouthernImporter southern) {
+        this.kinghills = kinghills;
+        this.southern = southern;
         this.rocky = rocky;
         this.wonderVision = wonderVision;
         this.samrat = samrat;
@@ -179,7 +185,9 @@ class Commands implements ApplicationRunner {
                 try (var files = Files.list(Path.of(one(args, "from")))) {
                     for (Path f : files.filter(p -> p.getFileName().toString().startsWith("tour--")).sorted().toList()) {
                         String slug = f.getFileName().toString().replaceAll("^tour--|\\.html$", "");
-                        pages.put("https://wondervision.in/package/incredible-india/" + slug + "/", Files.readString(f));
+                        // "category__slug" for pages outside the India section.
+                        String path = slug.contains("__") ? slug.replace("__", "/") : "incredible-india/" + slug;
+                        pages.put("https://wondervision.in/package/" + path + "/", Files.readString(f));
                     }
                 }
                 wonderVision.run(pages);
@@ -198,6 +206,14 @@ class Commands implements ApplicationRunner {
                     }
                 }
                 rocky.run(pages, Files.readString(dir.resolve("terms-and-condition.html")));
+            }
+            case "import-kinghills" -> {
+                if (args.containsOption("from")) kinghills.run(saved(Path.of(one(args, "from")), "https://www.kinghillstravels.com/group-tours/"));
+                else kinghills.run(web);
+            }
+            case "import-southern" -> {
+                if (args.containsOption("from")) southern.run(saved(Path.of(one(args, "from")), "https://www.southerntravelsindia.com/Fixed-Departure-Itinerary-"));
+                else southern.run(web);
             }
             case "translate" -> log.info("{}", translations.translatePending());
             case "reprocess" -> {
@@ -221,6 +237,17 @@ class Commands implements ApplicationRunner {
             }
             default -> throw new IllegalArgumentException("Unknown command: " + command);
         }
+    }
+
+    /** Saved "tour--<slug>.html" files, keyed by the address they came from. */
+    private static java.util.Map<String, String> saved(Path dir, String prefix) throws java.io.IOException {
+        var pages = new java.util.LinkedHashMap<String, String>();
+        try (var files = Files.list(dir)) {
+            for (Path f : files.filter(p -> p.getFileName().toString().startsWith("tour--")).sorted().toList()) {
+                pages.put(prefix + f.getFileName().toString().replaceAll("^tour--|\\.html$", ""), Files.readString(f));
+            }
+        }
+        return pages;
     }
 
     /** Pages saved earlier (see fixtures/captures), so that rules can be re-tried without asking the site again. */

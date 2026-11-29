@@ -15,6 +15,12 @@ class JatrikParsingTest {
     }
 
     @Test
+    void readsDatesWrittenAsDaysAndNumberedLists() {
+        assertThat(JatrikImporter.itinerary("1st Date -Journey starts 2nd Date-Visit")).extracting(Normalised.Day::day).containsExactly(1, 2);
+        assertThat(JatrikImporter.numbered("1. Pick-up, Food only. 2. Guide charge 1200")).containsExactly("Pick-up, Food only.", "Guide charge 1200");
+    }
+
+    @Test
     void refusesImpossibleDates() {
         assertThat(JatrikImporter.date("20..01.2027")).isEqualTo(LocalDate.of(2027, 1, 20));
         assertThat(JatrikImporter.date("22.01.27")).isEqualTo(LocalDate.of(2027, 1, 22));

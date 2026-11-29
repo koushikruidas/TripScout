@@ -149,7 +149,7 @@ A raised white card with a table: a label column, then one column per tour. The 
 
 ### 4.10 Footer (every public page)
 A mist background with the trust statement, which must stay:
-> "A discovery and comparison service — not a booking or payment platform. You contact operators directly. Our directory covers participating operators and may not include every tour in Bengal."
+> "A discovery and comparison service — not a booking or payment platform. You contact operators directly. Our directory covers participating operators and may not include every tour."
 
 ---
 

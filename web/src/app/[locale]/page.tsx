@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Combobox } from '@/components/Combobox';
+import { byScope } from '@/components/Scope';
 import { Photo, Price } from '@/components/ui';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
@@ -11,8 +12,8 @@ export const dynamic = 'force-dynamic';
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [t, tt, result, destinations, operators] = await Promise.all([
-    getTranslations('home'), getTranslations('tour'), api.search({ sort: 'DEPARTURE' }), api.destinations(), api.operators(),
+  const [t, tt, ts, result, destinations, operators] = await Promise.all([
+    getTranslations('home'), getTranslations('tour'), getTranslations('scope'), api.search({ sort: 'DEPARTURE' }), api.destinations(), api.operators(),
   ]);
   const months = [...new Set(destinations.flatMap((d) => d.months.map((m) => m.month)))].sort();
   const name = (d: { name: string; nameBn?: string }) => (locale === 'bn' && d.nameBn) || d.name;
@@ -58,21 +59,26 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
       </section>
 
-      <section className="wrap flex flex-col gap-6 pt-section-sm md:pt-section">
-        <div className="flex items-end justify-between gap-3">
-          <h2 className="font-display text-[22px] font-extrabold md:text-[44px]">{t('destinationsTitle')}</h2>
-          <Link href="/destinations" className="flex min-h-target items-center font-semibold">{t('allDestinations')} →</Link>
-        </div>
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
-          {destinations.slice(0, 4).map((d) => (
-            <Link key={d.slug} href={`/destinations/${d.slug}`} className="flex flex-col gap-3 !text-ink">
-              <Photo places={[d.slug]} caption={name(d)} className="aspect-[4/5] rounded-card" sizes="(max-width: 1024px) 50vw, 300px" />
-              <span className="font-display text-xl font-semibold md:text-[26px]">{name(d)}</span>
-              <span className="text-sm text-ink-muted">{t('destinationCounts', { tours: d.tourCount, departures: d.departureCount })}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
+      {byScope(destinations).map(({ scope, items }) => (
+        <section key={scope} className="wrap flex flex-col gap-6 pt-section-sm md:pt-section">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h2 className="font-display text-[22px] font-extrabold md:text-[44px]">{ts(`heading_${scope}`)}</h2>
+            <span className="flex gap-5">
+              <Link href={`/search?scope=${scope}`} className="flex min-h-target items-center font-semibold">{t('compare')} →</Link>
+              <Link href={`/destinations#${scope.toLowerCase()}`} className="flex min-h-target items-center font-semibold">{t('allDestinations')} →</Link>
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
+            {items.slice(0, 4).map((d) => (
+              <Link key={d.slug} href={`/destinations/${d.slug}`} className="flex flex-col gap-3 !text-ink">
+                <Photo places={[d.slug]} caption={name(d)} className="aspect-[4/5] rounded-card" sizes="(max-width: 1024px) 50vw, 300px" />
+                <span className="font-display text-xl font-semibold md:text-[26px]">{name(d)}</span>
+                <span className="text-sm text-ink-muted">{t('destinationCounts', { tours: d.tourCount, departures: d.departureCount })}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ))}
 
       <section className="wrap flex flex-col gap-6 pt-section-sm md:pt-section">
         <h2 className="font-display text-[22px] font-extrabold md:text-[44px]">{t('upcomingTitle')}</h2>

@@ -79,6 +79,9 @@ class RevisionApplier {
         applyDepartures(variantId, today, newDates, oldDates, removed, coverage, in, changes, reviews);
         applyFares(variantId, newFares, n, newText, changes, reviews);
         applyContent(packageId, n, changes, reviews);
+        // A tour still waiting for approval has never been public, so a corrected reading of its name replaces the old one.
+        db.sql("UPDATE tour_package SET name = ? WHERE id = ? AND publication_status = 'DRAFT' AND name <> ?")
+                .params(n.packageName(), packageId, n.packageName()).update();
         db.sql("UPDATE tour_package SET schedule = ? WHERE id = ?").params(n.datesOnRequest() ? "ON_REQUEST" : "FIXED", packageId).update();
 
         boolean changed = !changes.isEmpty();

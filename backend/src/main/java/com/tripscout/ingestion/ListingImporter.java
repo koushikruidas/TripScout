@@ -80,7 +80,9 @@ class ListingImporter {
                     .params(UUID.randomUUID(), sourceId, listing.externalId(), listing.name(), listing.sourceUrl()).query(UUID.class).single();
             String last = db.sql("SELECT v.sha256 FROM extracted_draft x JOIN source_document_version v ON v.id = x.document_version_id "
                     + "WHERE v.document_id = ? ORDER BY x.created_at DESC LIMIT 1").param(documentId).query(String.class).optional().orElse(null);
-            if (sha.equals(last)) {
+            // A listing held earlier (say, an unknown destination) has no tour yet: read it again even if unchanged.
+            boolean listed = db.sql("SELECT count(*) FROM tour_package WHERE source_document_id = ?").param(documentId).query(Long.class).single() > 0;
+            if (sha.equals(last) && listed) {
                 unchanged++;
                 continue;
             }

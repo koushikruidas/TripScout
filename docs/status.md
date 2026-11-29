@@ -96,3 +96,12 @@ Each card shows Google's component with rating and count. Every card viewed is o
 
 ## Rocky Tour & Travels and the last re-check (2026-11-29)
 `--command=import-rocky [--from=fixtures/captures/rocky-tour]`; 18 domestic tours, approved by the product owner and published (2026-11-29); international and Lakshadweep (title and length disagree) held. Twin/triple and child fares; GST extra per their terms; train fare UNKNOWN (terms unclear); no itineraries. Only dates from the first one written with a year are used. Google place ID set (website match). Not listable: Travel Chhuti Chhuti and Adorable Vacation (dates passed), Soul of Trip (2026 dates passed), Bengal Tour Plans (per-city enquiry packages, not group tours).
+
+## 2026-11-29: gaps filled, India-wide operators, international tours
+- Gaps (checked in a browser): Jatrik "Package Includes/Excludes" and "1st Date" itineraries; Rocky inclusions/exclusions from terms and its "Tour Programme" tables. Not published by operators: itineraries for Sweet Happy, Samrat and Rocky domestic ("Itinerary Coming Soon"); prices on Wonder Vision's undated pages.
+- UI shows unknown GST / travel fare as extra (owner's rule; stored values unchanged).
+- New, awaiting approval: Kinghills Travels (Hyderabad; `import-kinghills`) and Southern Travels (`import-southern`). Departure town is in the tour name. Southern's Google listing not set (many offices). Ajay Modi excluded: terms forbid reproduction.
+- International (owner): foreign places added (V18); listed operators' international tours published where their source is already approved. Rocky and most Jatrik/Wonder Vision ones have no price. Southern's other international layout not read. Pictures for 21 foreign places added.
+- Home page still says "Group tours from Kolkata" (open).
+- Domestic and international tours shown apart (home, destinations, find tours via `scope`, operator and on-request pages). V19 drops the bare "kailash" alias.
+- Kinghills and Southern Travels approved and published (2026-11-29). No picture yet: amarnath, badrinath, bhadrachalam, kedarnath, odisha, rishikesh, ujjain.

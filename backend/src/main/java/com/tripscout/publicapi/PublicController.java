@@ -44,8 +44,8 @@ class PublicController implements PublicApi {
     }
 
     @Override
-    public ResponseEntity<SearchResult> search(String locale, String destination, String month, String operator, Integer minDays,
-                                               Integer maxDays, Integer maxPrice, String sort) {
+    public ResponseEntity<SearchResult> search(String locale, String destination, String month, String operator, String scope,
+                                               Integer minDays, Integer maxDays, Integer maxPrice, String sort) {
         // All departure and fare filters apply to the same offer row (blueprint §3.6).
         var where = new StringBuilder("p.publication_status = 'PUBLISHED' AND o.departure_date >= :today");
         var params = new HashMap<String, Object>();
@@ -60,6 +60,9 @@ class PublicController implements PublicApi {
             where.append(" AND op.slug = :operator");
             params.put("operator", operator);
         }
+        // Every place abroad is typed COUNTRY; no Indian place is. Any other value of scope filters nothing.
+        if ("INTERNATIONAL".equals(scope)) where.append(" AND pl.type = 'COUNTRY'");
+        if ("DOMESTIC".equals(scope)) where.append(" AND pl.type <> 'COUNTRY'");
         if (minDays != null) {
             where.append(" AND p.duration_days >= :minDays");
             params.put("minDays", minDays);
@@ -87,7 +90,7 @@ class PublicController implements PublicApi {
         // Best matching offer per package: the lowest comparable price, else the earliest departure.
         var matches = db.sql("""
                 SELECT DISTINCT ON (p.id) p.id, p.slug, p.name, p.duration_days, p.duration_nights, p.verification_status,
-                       op.name AS operator, op.slug AS operator_slug, pl.name AS place,
+                       op.name AS operator, op.slug AS operator_slug, pl.name AS place, pl.type = 'COUNTRY' AS international,
                        o.departure_id, o.departure_date, o.amount_minor, o.currency, o.comparable, o.basis_code
                 FROM tour_package p
                 JOIN operator op ON op.id = p.operator_id
@@ -117,6 +120,7 @@ class PublicController implements PublicApi {
         item.setOperatorSlug(rs.getString("operator_slug"));
         item.setDurationNights(rs.getObject("duration_nights", Integer.class));
         item.setDestination(rs.getString("place"));
+        item.setInternational(rs.getBoolean("international"));
         if (rs.getBoolean("comparable")) {
             item.setCardOffer(new CardOffer(new Money(rs.getLong("amount_minor"), rs.getString("currency").strip()),
                     rs.getString("basis_code"), rs.getObject("departure_id", UUID.class), rs.getDate("departure_date").toLocalDate()));
@@ -184,7 +188,7 @@ class PublicController implements PublicApi {
     @Override
     public ResponseEntity<List<Destination>> listDestinations(String locale) {
         var today = Date.valueOf(LocalDate.now(clock));
-        var list = db.sql("SELECT pl.id, pl.slug, pl.name, " + NAME_BN + " AS bn, count(DISTINCT p.id) AS tours, "
+        var list = db.sql("SELECT pl.id, pl.slug, pl.name, pl.type = 'COUNTRY' AS international, " + NAME_BN + " AS bn, count(DISTINCT p.id) AS tours, "
                         + "count(DISTINCT o.departure_id) AS departures FROM place pl JOIN package_place pp ON pp.place_id = pl.id "
                         + "JOIN tour_package p ON p.id = pp.package_id AND p.publication_status = 'PUBLISHED' "
                         + "JOIN search_offer o ON o.package_id = p.id AND o.departure_date >= ? "
@@ -198,6 +202,7 @@ class PublicController implements PublicApi {
                             .query((m, j) -> new MonthCount(m.getString("m"), m.getInt("c"))).list();
                     var d = new Destination(rs.getString("slug"), rs.getString("name"), rs.getInt("tours"), rs.getInt("departures"), months);
                     d.setNameBn(rs.getString("bn"));
+                    d.setInternational(rs.getBoolean("international"));
                     d.setAliases(db.sql("SELECT normalized_alias FROM place_alias WHERE place_id = ? ORDER BY 1")
                             .param(rs.getObject("id", UUID.class)).query(String.class).list());
                     return d;
@@ -238,13 +243,16 @@ class PublicController implements PublicApi {
             only = " AND op.slug = :operator";
             params.put("operator", operator);
         }
-        var list = db.sql("SELECT p.id, p.slug, p.name, p.duration_days, op.name AS operator, op.slug AS operator_slug, sd.last_seen_at "
+        var list = db.sql("SELECT p.id, p.slug, p.name, p.duration_days, op.name AS operator, op.slug AS operator_slug, sd.last_seen_at, "
+                        + "EXISTS (SELECT 1 FROM package_place m JOIN place mp ON mp.id = m.place_id WHERE m.package_id = p.id "
+                        + "AND m.role = 'PRIMARY_DESTINATION' AND mp.type = 'COUNTRY') AS international "
                         + "FROM tour_package p JOIN operator op ON op.id = p.operator_id JOIN source_document sd ON sd.id = p.source_document_id "
                         + "WHERE p.publication_status = 'PUBLISHED' AND p.schedule = 'ON_REQUEST'" + only + " ORDER BY op.name, p.name")
                 .params(params).query((rs, i) -> {
                     UUID id = rs.getObject("id", UUID.class);
                     var t = new OnRequestTour(rs.getString("slug"), rs.getString("name"), rs.getString("operator"),
                             rs.getString("operator_slug"), rs.getInt("duration_days"), places(id));
+                    t.setInternational(rs.getBoolean("international"));
                     t.setLastCheckedAt(rs.getTimestamp("last_seen_at").toInstant().atOffset(ZoneOffset.UTC));
                     db.sql("SELECT f.amount_minor, f.currency, f.tax_status, f.transport_fare_status FROM fare_option f "
                                     + "JOIN package_variant v ON v.id = f.variant_id WHERE v.package_id = ? AND f.publication_state = 'PUBLISHED' "

@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Combobox } from '@/components/Combobox';
+import { ScopeTabs, toScope } from '@/components/Scope';
 import { TourCard } from '@/components/TourCard';
 import { Link } from '@/i18n/navigation';
 import { api, type SearchItem } from '@/lib/api';
@@ -7,7 +8,7 @@ import { searchContext } from '@/lib/context';
 import { monthName, num } from '@/lib/format';
 import { destinationOptions, operatorOptions } from '@/lib/options';
 
-type Query = Partial<Record<'destination' | 'month' | 'operator' | 'maxDays' | 'sort', string>>;
+type Query = Partial<Record<'destination' | 'month' | 'operator' | 'maxDays' | 'sort' | 'scope', string>>;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const t = await getTranslations({ locale: (await params).locale, namespace: 'search' });
@@ -24,6 +25,7 @@ export default async function Search({ params, searchParams }: { params: Promise
     month: clean(query.month, /^\d{4}-(0[1-9]|1[0-2])$/),
     operator: query.operator?.slice(0, 80),
     maxDays: clean(query.maxDays, /^[1-9]\d?$/),
+    scope: toScope(query.scope),
   };
   const sort = query.sort === 'DEPARTURE' ? 'DEPARTURE' : 'PRICE';
   const [t, result, destinations, operators] = await Promise.all([
@@ -59,6 +61,7 @@ export default async function Search({ params, searchParams }: { params: Promise
           <option value="DEPARTURE">{t('sortDate')}</option>
         </select>
       </label>
+      {filters.scope && <input type="hidden" name="scope" value={filters.scope} />}
       <button className="ts-btn ts-btn--primary">{t('apply')}</button>
       <Link href="/search" className="flex min-h-target items-center justify-center text-sm font-semibold">{t('clear')}</Link>
     </form>
@@ -76,6 +79,11 @@ export default async function Search({ params, searchParams }: { params: Promise
           <h1 className="font-display text-[32px] font-extrabold md:text-[44px]">{t('results', { count: result.totalItems })}</h1>
           <p className="text-sm text-ink-muted">{t('listedNote')}</p>
         </div>
+        <ScopeTabs current={filters.scope} href={(scope) => {
+          // A chosen destination belongs to one side, so switching sides drops it.
+          const next = searchContext({ ...filters, destination: undefined, scope, sort });
+          return `/search?${next}`;
+        }} />
         <p className="rounded-control border border-line px-4 py-3 text-sm">{t('priceNote')}</p>
         {result.totalItems === 0 && <p className="text-ink-secondary">{t('none')}</p>}
         {tours.map((tour) => <TourCard key={tour.slug} tour={tour} context={searchContext({ ...filters, sort })} />)}

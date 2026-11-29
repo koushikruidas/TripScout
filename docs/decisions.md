@@ -60,6 +60,11 @@ Among operators passing the threshold: `score = (n × rating + 1000 × 4.0) / (n
 OPEN: Sweet Happy Journey (published) ranks outside the top 20.
 
 ## Product owner, 2026-11-28
-- **Domestic tours only for now.** International group tours are planned for later; don't onboard or publish them yet. Today they are held only because foreign places are not in the place list, so don't add foreign place names.
+- ~~Domestic tours only for now.~~ (Superseded 2026-11-29: international tours of listed operators are added.) International group tours are planned for later; don't onboard or publish them yet. Today they are held only because foreign places are not in the place list, so don't add foreign place names.
 - **Every operator onboarded gets the Google rating box** on its page (as Dolphin Travels and Kundu Special). Set its `google_place_id` as part of onboarding, only where the listing's website matches the operator's; ask when it doesn't or when there are several offices.
 - **Dates on request** (2026-11-28): tours published without any date are listed in a separate section, though the product is about fixed departures (blueprint A11).
+- **GST and travel fare in doubt are shown as extra** (product owner, 2026-11-29), not "call to confirm". Display only: stored values stay UNKNOWN. This goes beyond what the source states and departs from the "never infer" rule.
+- **Operators from all India** (product owner, 2026-11-29): no longer limited to West Bengal; pick operators that publish departures, then rank by rating and number of ratings. Domestic only.
+
+- **2026-11-29 (owner): domestic and international tours are shown apart.** By the main destination (places typed COUNTRY are abroad, Nepal and Bhutan included). Home and Destinations have two sections, Find tours has All / Domestic / International, operator and dates-on-request pages are grouped.
+- **2026-11-29 (owner): the site is no longer described as Kolkata/Bengal only.** Home eyebrow reads "Group tours across India and abroad"; "not every tour/operator" drops "in Bengal". The comparison basis in DESIGN.md (travel from Kolkata) is unchanged and needs a decision when comparison is built.

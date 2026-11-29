@@ -4,10 +4,12 @@
  */
 export type Priced = { taxStatus: string; transportFareStatus: string; transportNote?: string };
 
-/** Message keys describing what this price includes or leaves out. */
+/**
+ * Message keys describing what this price includes or leaves out. Product owner's rule (2026-11-29): where the
+ * source leaves GST or travel fare in doubt, say it is extra. The stored value stays UNKNOWN.
+ */
 export function priceNotes(p: Priced): string[] {
-  const tax = { INCLUDED: 'taxIncluded', EXCLUDED: 'taxExtra' }[p.taxStatus] ?? 'taxUnknown';
-  const transport = { INCLUDED: 'travelIncluded', EXCLUDED: 'travelExtra', PARTIALLY_INCLUDED: 'travelPartly' }[p.transportFareStatus]
-    ?? 'travelUnknown';
+  const tax = p.taxStatus === 'INCLUDED' ? 'taxIncluded' : 'taxExtra';
+  const transport = { INCLUDED: 'travelIncluded', PARTIALLY_INCLUDED: 'travelPartly' }[p.transportFareStatus] ?? 'travelExtra';
   return [tax, transport];
 }

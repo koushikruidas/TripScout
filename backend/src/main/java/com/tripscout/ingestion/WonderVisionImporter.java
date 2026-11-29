@@ -26,16 +26,16 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
- * Wonder Vision's India tour pages: one listing per page, no model involved. A page with a start date
+ * Wonder Vision's tour pages: one listing per page, no model involved. A page with a start date
  * ("Starts from: 27/03/2027") is a dated tour; one that prints nothing there is listed as "dates on request".
  */
 @Service
 public class WonderVisionImporter {
     private static final Logger log = LoggerFactory.getLogger(WonderVisionImporter.class);
     static final String BASE = "https://wondervision.in";
-    private static final String INDEX = BASE + "/package/incredible-india/";
     private static final String NAME = "Wonder Vision";
-    private static final Pattern TOUR_LINK = Pattern.compile("href=[\"']?(?:https://wondervision\\.in)?(/package/incredible-india/[a-z0-9-]+/)");
+    private static final List<String> CATEGORIES = List.of("incredible-india", "beautiful-asia", "wild-africa", "elegant-europe",
+            "exotic-islands", "natural-wonders", "the-ladies-passport");
     private static final Pattern DATE = Pattern.compile("(?<!\\d)(\\d{1,2})/(\\d{1,2})/(20\\d\\d)(?!\\d)");
     private static final Pattern PHONE = Pattern.compile("(?<!\\d)(\\d{5}) (\\d{5})(?!\\d)");
 
@@ -53,10 +53,12 @@ public class WonderVisionImporter {
 
     public Summary run(WebPages web) throws IOException, InterruptedException {
         var pages = new LinkedHashMap<String, String>();
-        Matcher m = TOUR_LINK.matcher(web.get(INDEX));
-        while (m.find()) {
-            String url = BASE + m.group(1);
-            if (!pages.containsKey(url)) pages.put(url, web.get(url));
+        for (String category : CATEGORIES) {
+            Matcher m = Pattern.compile("/package/" + category + "/[a-z0-9-]+/").matcher(web.get(BASE + "/package/" + category + "/"));
+            while (m.find()) {
+                String url = BASE + m.group();
+                if (!pages.containsKey(url)) pages.put(url, web.get(url));
+            }
         }
         return run(pages);
     }
@@ -69,7 +71,7 @@ public class WonderVisionImporter {
             Document doc = Jsoup.parse(page.getValue());
             var data = read(doc);
             if (data == null) {
-                skipped.add(page.getKey().replace(INDEX, "").replace("/", ""));
+                skipped.add(page.getKey().replace(BASE + "/package/", ""));
                 continue;
             }
             String section = squash(doc.select("[class*=packagepagetitle], [class*=packagepagedurationbox], [class*=itinerarytable], [class*=packagepricebox]").text());

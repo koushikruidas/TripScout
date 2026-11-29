@@ -62,7 +62,7 @@ public class Publisher {
                 .filter(e -> e.fieldPath().startsWith("departures[") && e.confidence() < critical).count();
         if (withheldDates > 0) reasons.add("DEPARTURES_WITHHELD " + withheldDates);
 
-        UUID placeId = n.packageName() == null ? null : primaryPlace(n.packageName());
+        UUID placeId = n.packageName() == null ? null : primaryPlace(destinationWords(n.packageName()));
         var missing = new ArrayList<String>();
         if (n.operatorName() == null) missing.add("operator");
         if (n.packageName() == null) missing.add("name");
@@ -130,7 +130,7 @@ public class Publisher {
         db.sql("INSERT INTO package_place VALUES (?, ?, 'PRIMARY_DESTINATION')").params(packageId, placeId).update();
         db.sql("INSERT INTO package_place SELECT DISTINCT ?::uuid, place_id, 'COVERED_DESTINATION' FROM place_alias "
                         + "WHERE position(normalized_alias IN ?) > 0 AND place_id <> ?")
-                .params(packageId, normalise(n.packageName()), placeId).update();
+                .params(packageId, normalise(destinationWords(n.packageName())), placeId).update();
         // A tour in a place is also a tour in the region that contains it (East Sikkim -> Sikkim).
         db.sql("INSERT INTO package_place SELECT DISTINCT pp.package_id, c.parent_id, 'COVERED_DESTINATION' FROM package_place pp "
                         + "JOIN place c ON c.id = pp.place_id WHERE pp.package_id = ? AND c.parent_id IS NOT NULL ON CONFLICT DO NOTHING")
@@ -305,6 +305,12 @@ public class Publisher {
         db.sql("INSERT INTO review_item (id, kind, severity, package_id, draft_id, fingerprint, detail) VALUES (?,?,?,?,?,?,?) "
                         + "ON CONFLICT (fingerprint) WHERE status = 'OPEN' DO UPDATE SET detail = excluded.detail, draft_id = excluded.draft_id, updated_at = now()")
                 .params(UUID.randomUUID(), kind, severity, packageId, draftId, fingerprint, detail).update();
+    }
+
+    /** The name without where the tour starts or ends: "(from Delhi)", "(Jammu to Jammu)", "Ex Hyderabad" are not destinations. */
+    static String destinationWords(String name) {
+        String words = name.replaceAll("\\((?:from [^)]*|[^)]* to [^)]*)\\)", " ").replaceAll("(?i)\\bex[ .-]+\\w+", " ").strip();
+        return words.isEmpty() ? name : words;
     }
 
     /** Earliest place alias in the package name; longest wins on a tie. Unmatched means no destination. */

@@ -17,11 +17,11 @@
     "operators": "Operators"
   },
   "footer": {
-    "trust": "A discovery and comparison service — not a booking or payment platform. You contact operators directly. Our directory covers participating operators and may not include every tour in Bengal.",
+    "trust": "A discovery and comparison service — not a booking or payment platform. You contact operators directly. Our directory covers participating operators and may not include every tour.",
     "seatNote": "Seat notes are operator-reported, not live."
   },
   "home": {
-    "eyebrow": "Group tours from Kolkata",
+    "eyebrow": "Group tours across India and abroad",
     "title": "Compare group tours from many operators, in one place.",
     "lead": "Dates, prices and what's included — laid out the same way for every operator, with the date we last checked.",
     "heroShot": "Dal Lake at first light",
@@ -56,10 +56,8 @@
     "perPerson": "per person",
     "taxIncluded": "GST included",
     "taxExtra": "GST extra",
-    "taxUnknown": "call to confirm GST",
     "travelIncluded": "travel fare included",
     "travelExtra": "train/air fare extra",
-    "travelUnknown": "call to confirm travel fare",
     "travelPartly": "airfare partly included",
     "tripleRoom": "Triple shared room: {price}"
   },
@@ -133,7 +131,7 @@
     "apply": "Show tours",
     "clear": "Clear",
     "results": "{count, plural, one {# listed tour} other {# listed tours}}",
-    "listedNote": "Listed tours from the operators we cover, not every tour in Bengal.",
+    "listedNote": "Listed tours from the operators we cover, not every tour.",
     "none": "No listed tour matches. Try fewer filters.",
     "typeToSearch": "Type to search",
     "noMatch": "No match",
@@ -153,7 +151,7 @@
     "tours": "Their tours",
     "sources": "Where our information comes from",
     "listTitle": "Tour operators",
-    "listedOnly": "Listed operators only. Not every operator in Bengal is here.",
+    "listedOnly": "Listed operators only. Not every operator is here.",
     "viewTours": "See their tours",
     "googleTitle": "Google rating & office address",
     "googleNote": "See their rating and reviews on Google.",
@@ -188,5 +186,13 @@
     "priceOnRequest": "Price on request",
     "none": "No tours are listed without dates right now.",
     "browse": "See tours with dates on request"
+  },
+  "scope": {
+    "label": "Where",
+    "ALL": "All",
+    "DOMESTIC": "Domestic",
+    "INTERNATIONAL": "International",
+    "heading_DOMESTIC": "Domestic tours",
+    "heading_INTERNATIONAL": "International tours"
   }
 }

@@ -113,3 +113,15 @@ batches:
     operator: rocky-tour-travels
     note: "/tour/* and terms pages; robots.txt disallows only /wp-admin/."
     capture_dir: fixtures/captures/rocky-tour
+  - id: batch-12-kinghills
+    status: CAPTURED
+    captured_at: 2026-11-29
+    operator: kinghills-travels
+    note: "/group-tours and tour pages; robots.txt allows these; no reuse or crawling clause seen in terms."
+    capture_dir: fixtures/captures/kinghills
+  - id: batch-13-southern
+    status: CAPTURED
+    captured_at: 2026-11-29
+    operator: southern-travels
+    note: "India and international fixed-departure pages; robots.txt allows these; no reuse or crawling clause seen in terms."
+    capture_dir: fixtures/captures/southern-travels

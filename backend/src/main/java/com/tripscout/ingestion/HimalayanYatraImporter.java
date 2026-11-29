@@ -26,7 +26,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * Himalayan Yatra's group departure pages: one listing per page, a fare per date, no model involved.
- * Domestic only (product owner). Their tours don't start in Kolkata, so the stated start town is part of the name.
+ * Their tours don't start in Kolkata, so the stated start town is part of the name.
  */
 @Service
 public class HimalayanYatraImporter {
@@ -36,7 +36,6 @@ public class HimalayanYatraImporter {
     private static final Pattern TOUR_LINK = Pattern.compile("href=[\"'](/tour/[a-z0-9-]+)[\"']");
     private static final Pattern RANGE = Pattern.compile("([A-Z][a-z]{2}) (\\d{1,2})\\s*[—–-]\\s*([A-Z][a-z]{2}) (\\d{1,2}), (20\\d\\d)");
     private static final List<String> MONTHS = List.of("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec");
-    private static final Pattern FOREIGN = Pattern.compile("(?i)kailash|mansarovar|kathmandu|nepal|bhutan|tibet");
 
     public record Summary(int listings, int unchanged, int processed, int vanished, int departures, List<String> skipped) {}
 
@@ -55,7 +54,7 @@ public class HimalayanYatraImporter {
         Matcher m = TOUR_LINK.matcher(web.get(BASE + "/fixed-departures"));
         while (m.find()) {
             String url = BASE + m.group(1);
-            if (!pages.containsKey(url) && !FOREIGN.matcher(m.group(1)).find()) pages.put(url, web.get(url));
+            if (!pages.containsKey(url)) pages.put(url, web.get(url));
         }
         return run(pages);
     }
@@ -66,7 +65,7 @@ public class HimalayanYatraImporter {
         var skipped = new ArrayList<String>();
         for (var page : pages.entrySet()) {
             Document doc = Jsoup.parse(page.getValue());
-            var data = FOREIGN.matcher(page.getKey()).find() ? null : read(doc);
+            var data = read(doc);
             if (data == null) {
                 skipped.add(page.getKey().substring(page.getKey().lastIndexOf('/') + 1));
                 continue;

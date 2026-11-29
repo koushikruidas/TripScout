@@ -35,7 +35,10 @@ public class JatrikImporter {
     private static final Pattern DATE_LIKE = Pattern.compile("(?<![\\d./-])\\d{1,2}[./-]+\\d{1,2}[./-]+\\d+");
     private static final Pattern DATE = Pattern.compile("(\\d{1,2})[./-]+(\\d{1,2})[./-]+(20\\d\\d|\\d\\d)");
     private static final Pattern FARE = Pattern.compile("(?i)RS\\.?[\\s:-]*([\\d,]{4,})\\s*/-\\s*PER (ADULT|CHILD)\\s*\\(([^)]*)\\)");
-    private static final Pattern DAY = Pattern.compile("(?i)(?:\\bDAY\\s*-?\\s*0?(\\d{1,2})(?!\\d)\\s*[-:–]?|\\b(\\d{1,2})\\s*(?:st|nd|rd|th)\\s*Day\\b\\s*[-:–]?)");
+    private static final Pattern DAY = Pattern.compile("(?i)(?:\\bDAY\\s*-?\\s*0?(\\d{1,2})(?!\\d)\\s*[-:–]?|\\b(\\d{1,2})\\s*(?:st|nd|rd|th)\\s*(?:Day|Date)\\b\\s*[-:–]?)");
+
+    private static final Pattern LISTS = Pattern.compile(
+            "(?i)Package\\s+Includes?\\b\\s*[:–-]?(.*?)(?:Package\\s+)?Excludes?\\b\\s*[:–-]?(.*)$");
 
     public record Summary(int listings, int unchanged, int processed, int vanished, int departures, List<String> skipped) {}
 
@@ -158,7 +161,18 @@ public class JatrikImporter {
             fares.add(new Normalised.Fare(passenger, occupancy, min, max, null, amount, tax, travel, e, null, null));
         }
 
-        var itinerary = itinerary(itineraryAt < 0 ? "" : text.substring(itineraryAt, locationAt > itineraryAt ? locationAt : end));
+        String plan = itineraryAt < 0 ? "" : text.substring(itineraryAt, locationAt > itineraryAt ? locationAt : end);
+        // Some pages put "Package Includes / Excludes" lists after the day-wise plan.
+        Matcher lists = LISTS.matcher(plan);
+        List<String> inclusions = List.of();
+        var exclusions = new ArrayList<String>();
+        if (exceptLine != null) exclusions.add(exceptLine);
+        if (lists.find()) {
+            inclusions = numbered(lists.group(1));
+            exclusions.addAll(numbered(lists.group(2)));
+            plan = plan.substring(0, lists.start());
+        }
+        var itinerary = itinerary(plan);
         boolean complete = days != null && itinerary.size() == days;
 
         var contacts = new ArrayList<Normalised.Contact>();
@@ -170,7 +184,16 @@ public class JatrikImporter {
         }
         contacts.add(new Normalised.Contact("WEBSITE", BASE));
         return new Normalised(NAME, name, days, "STATED", departures, fares, itinerary, complete,
-                List.of(), exceptLine == null ? List.of() : List.of(exceptLine), contacts, evidence);
+                inclusions, exclusions, contacts, evidence);
+    }
+
+    static List<String> numbered(String text) {
+        var result = new ArrayList<String>();
+        for (String item : text.replaceAll("\\*\\*.*", "").split("(?<!\\d)(?<!\\d\\.)(?:\\(\\s*)?\\d{1,2}\\s*[.)](?!\\d)\\s*\\)?")) {
+            String clean = item.replaceAll("^[\\s:–.-]+|[\\s(]+$", "").strip();
+            if (!clean.isBlank()) result.add(clean);
+        }
+        return result;
     }
 
     static LocalDate date(String token) {

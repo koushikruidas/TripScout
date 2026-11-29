@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { GoogleListing } from '@/components/GoogleListing';
 import { OnRequestCard } from '@/components/OnRequestCard';
+import { byScope } from '@/components/Scope';
 import { TourCard } from '@/components/TourCard';
 import { ContactButtons } from '@/components/ui';
 import { Link } from '@/i18n/navigation';
@@ -27,8 +28,8 @@ export default async function OperatorPage({ params, searchParams }:
   const { destination, month } = filters;
   const operator = (await api.operators()).find((o) => o.slug === slug);
   if (!operator) notFound();
-  const [t, tr, result, undated, destinations] = await Promise.all([
-    getTranslations('operator'), getTranslations('onRequest'), api.search({ operator: slug, destination, month, sort: 'DEPARTURE' }),
+  const [t, tr, ts, result, undated, destinations] = await Promise.all([
+    getTranslations('operator'), getTranslations('onRequest'), getTranslations('scope'), api.search({ operator: slug, destination, month, sort: 'DEPARTURE' }),
     api.onRequest(slug), api.destinations(),
   ]);
   const onRequest = month ? [] : undated.filter((o) => !destination || o.places.some((p) => p.slug === destination));
@@ -63,17 +64,22 @@ export default async function OperatorPage({ params, searchParams }:
         </div>
       )}
       {result.items.length + onRequest.length === 0 && <p className="text-ink-secondary">{t('noneForFilter')}</p>}
-      {result.items.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <h2 className="font-display text-[22px] font-extrabold md:text-3xl">{t('tours')}</h2>
-          {result.items.map((tour) => <TourCard key={tour.slug} tour={tour} context={context} />)}
+      {byScope(result.items).map(({ scope, items }) => (
+        <section key={scope} className="flex flex-col gap-3">
+          <h2 className="font-display text-[22px] font-extrabold md:text-3xl">{ts(`heading_${scope}`)}</h2>
+          {items.map((tour) => <TourCard key={tour.slug} tour={tour} context={context} />)}
         </section>
-      )}
+      ))}
       {onRequest.length > 0 && (
         <section className="flex flex-col gap-3">
           <h2 className="font-display text-[22px] font-extrabold md:text-3xl">{tr('title')}</h2>
           <p className="text-sm text-ink-muted">{tr('lead')}</p>
-          {onRequest.map((tour) => <OnRequestCard key={tour.slug} tour={tour} context={context} />)}
+          {byScope(onRequest).map(({ scope, items }) => (
+            <div key={scope} className="flex flex-col gap-3">
+              <h3 className="font-display text-xl font-semibold">{ts(scope)}</h3>
+              {items.map((tour) => <OnRequestCard key={tour.slug} tour={tour} context={context} />)}
+            </div>
+          ))}
         </section>
       )}
       <section className="flex flex-col gap-3">

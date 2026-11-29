@@ -33,9 +33,13 @@ public class SourceCheck {
     private final HimalayanYatraImporter himalayan;
     private final WonderVisionImporter wonderVision;
     private final RockyImporter rocky;
+    private final KinghillsImporter kinghills;
+    private final SouthernImporter southern;
 
     SourceCheck(JdbcClient db, Drive drive, IngestService ingest, KunduSpecialImporter kundu, WebPages web,
-                DiscoverIndiaImporter discoverIndia, AnanyaSpecialImporter ananya, SweetHappyImporter sweetHappy, JatrikImporter jatrik, SamratImporter samrat, HimalayanYatraImporter himalayan, WonderVisionImporter wonderVision, RockyImporter rocky) {
+                DiscoverIndiaImporter discoverIndia, AnanyaSpecialImporter ananya, SweetHappyImporter sweetHappy, JatrikImporter jatrik, SamratImporter samrat, HimalayanYatraImporter himalayan, WonderVisionImporter wonderVision, RockyImporter rocky, KinghillsImporter kinghills, SouthernImporter southern) {
+        this.kinghills = kinghills;
+        this.southern = southern;
         this.rocky = rocky;
         this.wonderVision = wonderVision;
         this.samrat = samrat;
@@ -207,6 +211,28 @@ public class SourceCheck {
                 failed++;
                 log.error("Rocky import FAILED: {}", e.getMessage());
                 review("SOURCE_UNREACHABLE", "S1", "source:rocky", "Website import failed: " + e.getMessage());
+            }
+        }
+        if (websites.contains(KinghillsImporter.BASE)) {
+            try {
+                var result = kinghills.run(web);
+                unchanged += result.unchanged();
+                processed += result.processed();
+            } catch (Exception e) {
+                failed++;
+                log.error("Kinghills import FAILED: {}", e.getMessage());
+                review("SOURCE_UNREACHABLE", "S1", "source:kinghills", "Website import failed: " + e.getMessage());
+            }
+        }
+        if (websites.contains(SouthernImporter.BASE)) {
+            try {
+                var result = southern.run(web);
+                unchanged += result.unchanged();
+                processed += result.processed();
+            } catch (Exception e) {
+                failed++;
+                log.error("Southern Travels import FAILED: {}", e.getMessage());
+                review("SOURCE_UNREACHABLE", "S1", "source:southern", "Website import failed: " + e.getMessage());
             }
         }
         var summary = new Summary(unchanged, processed, missing, newFiles, failed);
