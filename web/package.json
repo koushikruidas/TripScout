@@ -9,6 +9,7 @@
     "dev": "next dev -H 127.0.0.1 -p 3000",
     "build": "next build",
     "start": "next start -H 127.0.0.1 -p 3000",
+    "pretypecheck": "npm run gen",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": { "next": "^16.4.6", "next-intl": "^4.16.2", "react": "^19.3.1", "react-dom": "^19.3.1" },

@@ -104,4 +104,7 @@ Each card shows Google's component with rating and count. Every card viewed is o
 - International (owner): foreign places added (V18); listed operators' international tours published where their source is already approved. Rocky and most Jatrik/Wonder Vision ones have no price. Southern's other international layout not read. Pictures for 21 foreign places added.
 - Home page still says "Group tours from Kolkata" (open).
 - Domestic and international tours shown apart (home, destinations, find tours via `scope`, operator and on-request pages). V19 drops the bare "kailash" alias.
-- Kinghills and Southern Travels approved and published (2026-11-29). No picture yet: amarnath, badrinath, bhadrachalam, kedarnath, odisha, rishikesh, ujjain.
+- Kinghills and Southern Travels approved and published (2026-11-29). Pictures added for their seven new places.
+
+## Deployment (added 2026-12-06, revised 2026-12-07)
+Target: BunnyCal's VM, kept separate; public Docker Hub images (owner). TripScout has no proxy of its own: BunnyCal's Caddy reaches the website over an `edge` network (change prepared in the BunnyCal-api repository). The site will be public from go-live (owner; no password), still `noindex`. Rehearsed locally on 2026-12-07; 34 backend tests pass. Not yet pushed or run on the server. Runbook: `docs/deployment.md`. Nightly check stays off in production because extraction and translation need the local Claude CLI.

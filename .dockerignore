@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+data
+fixtures
+docs
+*.zip
+**/node_modules
+**/.next
+backend/build
+backend/.gradle
+.playwright-mcp

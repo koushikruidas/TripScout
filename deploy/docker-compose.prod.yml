@@ -1,0 +1,81 @@
+# Production stack on a VM shared with BunnyCal: web -> api -> postgres. No published ports and no proxy of its own:
+# BunnyCal's Caddy (80/443) reaches the website over the external "edge" network. See docs/deployment.md.
+# Settings come from .env (written by the deploy workflow) and .image.env (image tag).
+name: tripscout
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "20m", max-file: "5" }
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 1
+    environment:
+      POSTGRES_DB: tripscout
+      POSTGRES_USER: tripscout
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tripscout -d tripscout"]
+      interval: 5s
+      retries: 20
+    logging: *logging
+    networks: [internal]
+
+  api:
+    image: ${IMAGE_PREFIX:?}/tripscout-api:${IMAGE_TAG:?}
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: 2
+    environment:
+      TRIPSCOUT_DB_URL: jdbc:postgresql://postgres:5432/tripscout
+      TRIPSCOUT_DB_USER: tripscout
+      TRIPSCOUT_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      TRIPSCOUT_CHECK_ENABLED: ${TRIPSCOUT_CHECK_ENABLED:-false}   # nightly source check; see docs/deployment.md before turning on
+      GOOGLE_DRIVE_API_KEY: ${GOOGLE_DRIVE_API_KEY:-}
+      JAVA_OPTS: -XX:MaxRAMPercentage=60
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS 'http://127.0.0.1:8080/api/v1/public/destinations' >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    logging: *logging
+    networks: [internal]
+
+  web:
+    image: ${IMAGE_PREFIX}/tripscout-web:${IMAGE_TAG}
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 1
+    environment:
+      API_URL: http://api:8080
+      GOOGLE_MAPS_BROWSER_KEY: ${GOOGLE_MAPS_BROWSER_KEY:-}
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      # Renders a real page, so a deploy fails if the website cannot show one.
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/en').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+      start_interval: 3s
+    logging: *logging
+    networks:
+      internal:
+      edge:
+        aliases: [tripscout-web]     # the name BunnyCal's Caddy proxies to
+
+networks:
+  internal:
+  edge:
+    external: true                   # created once on the server: docker network create edge
+
+volumes:
+  pgdata:

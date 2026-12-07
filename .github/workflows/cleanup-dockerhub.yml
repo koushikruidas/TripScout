@@ -1,0 +1,56 @@
+name: cleanup-dockerhub
+
+# Weekly: keep the ten newest sha-* tags of each TripScout repository. A manual run is a dry run by default.
+on:
+  schedule:
+    - cron: "41 3 * * 0"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "List candidates without deleting tags"
+        type: boolean
+        default: true
+
+concurrency:
+  group: dockerhub-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup-sha-tags:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        repository: [tripscout-api, tripscout-web]
+    env:
+      IMAGE_REPOSITORY: ${{ matrix.repository }}
+      KEEP_SHA_TAGS: "10"
+      DRY_RUN: ${{ inputs.dry_run }}
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+    steps:
+      - name: Delete old immutable SHA tags
+        shell: bash
+        run: |
+          set -euo pipefail
+          access_token="$(curl -fsS -X POST -H 'Content-Type: application/json' \
+            --data "$(jq -cn --arg identifier "$DOCKERHUB_USERNAME" --arg secret "$DOCKERHUB_TOKEN" '{identifier: $identifier, secret: $secret}')" \
+            https://hub.docker.com/v2/auth/token | jq -r '.access_token // empty')"
+          test -n "$access_token"
+
+          tags_file="$(mktemp)"
+          next_url="https://hub.docker.com/v2/namespaces/${DOCKERHUB_USERNAME}/repositories/${IMAGE_REPOSITORY}/tags?page_size=100"
+          while [ -n "$next_url" ]; do
+            page="$(curl -fsS -H "Authorization: Bearer $access_token" "$next_url")"
+            jq -r '.results[] | select(.name | test("^sha-[0-9a-f]{7,40}$")) | [.name, .last_updated] | @tsv' <<<"$page" >> "$tags_file"
+            next_url="$(jq -r '.next // empty' <<<"$page")"
+          done
+
+          sort -t $'\t' -k2,2r "$tags_file" | cut -f1 | tail -n +$((KEEP_SHA_TAGS + 1)) | while read -r tag; do
+            if [ "$DRY_RUN" = "true" ]; then
+              echo "Would delete $tag"
+            else
+              echo "Deleting $tag"
+              curl -fsS -X DELETE -H "Authorization: Bearer $access_token" \
+                "https://hub.docker.com/v2/namespaces/${DOCKERHUB_USERNAME}/repositories/${IMAGE_REPOSITORY}/tags/${tag}"
+            fi
+          done

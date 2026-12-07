@@ -16,3 +16,4 @@ web/*.tsbuildinfo
 web/src/lib/schema.d.ts
 .playwright-mcp/
 .idea/
+*.dump

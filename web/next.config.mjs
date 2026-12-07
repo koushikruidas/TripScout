@@ -18,5 +18,7 @@ try {
 export default createNextIntlPlugin('./src/i18n/request.ts')({
   agentRules: false,
   devIndicators: false,
+  output: 'standalone',                              // small production image (web/Dockerfile)
+  outputFileTracingRoot: path.join(here, '..'),
   turbopack: { root: path.join(here, '..') },
 });

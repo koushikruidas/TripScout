@@ -68,3 +68,7 @@ OPEN: Sweet Happy Journey (published) ranks outside the top 20.
 
 - **2026-11-29 (owner): domestic and international tours are shown apart.** By the main destination (places typed COUNTRY are abroad, Nepal and Bhutan included). Home and Destinations have two sections, Find tours has All / Domestic / International, operator and dates-on-request pages are grouped.
 - **2026-11-29 (owner): the site is no longer described as Kolkata/Bengal only.** Home eyebrow reads "Group tours across India and abroad"; "not every tour/operator" drops "in Bengal". The comparison basis in DESIGN.md (travel from Kolkata) is unchanged and needs a decision when comparison is built.
+
+## Product owner, 2026-12-07: deployment
+- **Same VM as BunnyCal, kept as separate as possible**, with images on **public Docker Hub**. This replaces blueprint v3.1's GHCR and TripScout-owned Caddy: BunnyCal's Caddy is the only proxy. No Cloudflare and no separate worker yet.
+- **The site is public from the first deployment**, with no preview password. This supersedes CLAUDE.md's "nothing published publicly". Open items: `docs/deployment.md` §7.
