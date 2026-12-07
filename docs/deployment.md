@@ -36,9 +36,9 @@ Add the setting to BunnyCal's `docs/runbooks/vm-provisioning.md` so a rebuilt se
 - **Docker Hub:** create `tripscout-api` and `tripscout-web` as **public** repositories (the server pulls without logging in). Create an access token with read, write and delete.
 - **Deploy key:** `ssh-keygen -t ed25519 -f ~/.ssh/tripscout_deploy -N "" -C tripscout-deploy`
 - **Google Maps:** a production key restricted to `https://tripscout.co.in/*`.
-- **GitHub:** a private repository, with an environment named `production`.
+- **GitHub:** a private repository, with an environment named `TripScout_Production`.
 
-Environment `production` secrets (the pipeline's `images` job also needs the two Docker Hub ones, so add those as **repository** secrets):
+Environment `TripScout_Production` secrets (the pipeline's `images` job also needs the two Docker Hub ones, so add those as **repository** secrets):
 
 | Secret | Value |
 |---|---|

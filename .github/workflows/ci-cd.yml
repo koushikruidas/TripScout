@@ -72,7 +72,7 @@ jobs:
     needs: images
     if: ${{ always() && !cancelled() && github.event_name != 'pull_request' && (needs.images.result == 'success' || (inputs.image_tag != '' && inputs.image_tag != null)) }}
     runs-on: ubuntu-latest
-    environment: production        # add required reviewers in GitHub if you want a manual approval gate
+    environment: TripScout_Production   # must match the GitHub environment holding the secrets; add required reviewers in GitHub if you want a manual approval gate
     concurrency:
       group: production-deploy
       cancel-in-progress: false
