@@ -13,6 +13,8 @@ WORKDIR /app
 COPY --from=build /repo/web/.next/standalone ./
 COPY --from=build /repo/web/.next/static ./web/.next/static
 COPY --from=build /repo/web/public ./web/public
+# Next.js writes resized photos and cached API answers here; it runs as "node", so that user must own it.
+RUN mkdir -p web/.next/cache && chown node:node web/.next/cache
 USER node
 EXPOSE 3000
 CMD ["node", "web/server.js"]
