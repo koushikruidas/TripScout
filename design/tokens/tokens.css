@@ -52,6 +52,10 @@
   --ts-border-selected: 2px solid var(--ts-brand);
   --ts-shadow-raised: 0 1px 2px rgba(16,32,30,.05), 0 12px 32px -14px rgba(16,32,30,.16);
 
+  /* loading placeholders: the mountain shape on the photo surface, and the shimmer passing over placeholders */
+  --ts-photo-art: #DCE2DD;
+  --ts-shimmer: rgba(255,255,255,.65);
+
   /* touch & motion */
   --ts-target: 48px;
   --ts-target-primary: 56px;

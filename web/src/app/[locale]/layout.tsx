@@ -12,7 +12,16 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'home' });
-  return { title: { default: `TripScout · ${t('title')}`, template: '%s · TripScout' }, description: t('lead'), robots: { index: false } };
+  // Link previews (WhatsApp, Facebook, X). Titles and descriptions are left out so that each page's own are used.
+  const image = { url: '/og.jpg', width: 1200, height: 630, alt: 'TripScout: compare group tours from many operators, in one place' };
+  return {
+    metadataBase: new URL('https://tripscout.co.in'),
+    title: { default: `TripScout · ${t('title')}`, template: '%s · TripScout' },
+    description: t('lead'),
+    openGraph: { type: 'website', siteName: 'TripScout', locale: locale === 'bn' ? 'bn_IN' : 'en_IN', images: [image] },
+    twitter: { card: 'summary_large_image', images: [image] },
+    robots: { index: false },
+  };
 }
 
 export default async function LocaleLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {

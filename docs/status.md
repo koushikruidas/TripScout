@@ -106,5 +106,6 @@ Each card shows Google's component with rating and count. Every card viewed is o
 - Domestic and international tours shown apart (home, destinations, find tours via `scope`, operator and on-request pages). V19 drops the bare "kailash" alias.
 - Kinghills and Southern Travels approved and published (2026-11-29). Pictures added for their seven new places.
 
-## Deployment (added 2026-12-06, revised 2026-12-07)
-Target: BunnyCal's VM, kept separate; public Docker Hub images (owner). TripScout has no proxy of its own: BunnyCal's Caddy reaches the website over an `edge` network (change prepared in the BunnyCal-api repository). The site will be public from go-live (owner; no password), still `noindex`. Rehearsed locally on 2026-12-07; 34 backend tests pass. Not yet pushed or run on the server. Runbook: `docs/deployment.md`. Nightly check stays off in production because extraction and translation need the local Claude CLI.
+## Deployment (live since 2026-12-07)
+https://tripscout.co.in runs on BunnyCal's VM, public (owner; no password), still `noindex`. Push to `main` deploys (GitHub environment `TripScout_Production`, public Docker Hub images). BunnyCal's Caddy reaches the website over the `edge` network; that change is applied on the VM but **not yet committed in BunnyCal-api**. Production database loaded from local on 2026-12-07 (216 published tours) and is now the master. Runbook: `docs/deployment.md`.
+Open: no Google Maps key in production (no rating blocks); nightly source check off (data last checked 2026-11-29); no database backup or monitoring; legal/privacy pages and consent missing.

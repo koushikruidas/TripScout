@@ -1,5 +1,6 @@
 {
   "common": {
+    "loading": "Loading…",
     "photo": "PHOTO",
     "error": "Tour information could not be loaded. Is the API running?",
     "retry": "Try again",

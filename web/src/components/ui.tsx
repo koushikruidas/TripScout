@@ -1,9 +1,9 @@
-import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Contact, Departure } from '@/lib/api';
 import { dayMonth, httpHref, money, telHref } from '@/lib/format';
 import { PHOTOS } from '@/lib/photos';
 import { priceNotes, type Priced } from '@/lib/price';
+import { Picture } from './Picture';
 
 /** What a price includes, in words. Anything the source doesn't state is something to ask the operator. */
 export function Includes({ price, className = 'text-xs text-ink-muted' }: { price: Priced; className?: string }) {
@@ -55,11 +55,8 @@ export function Photo({ places, caption, className = '', priority = false, sizes
   const t = useTranslations('common');
   const slug = places.find((p) => PHOTOS.has(p));
   if (!slug) return <span className={`photo ${className}`} role="img" aria-label={caption}><span>{t('photo')} · {caption}</span></span>;
-  return (
-    <span className={`photo ${className}`}>
-      <Image src={`/photos/${slug}.jpg`} alt={t('illustrationOf', { place: caption })} fill sizes={sizes} priority={priority} className="object-cover" />
-    </span>
-  );
+  // Keyed by file so that a different picture starts again with the placeholder.
+  return <Picture key={slug} frame={className} src={`/photos/${slug}.jpg`} alt={t('illustrationOf', { place: caption })} fill sizes={sizes} priority={priority} />;
 }
 
 export function ContactButtons({ operator, contacts }: { operator: string; contacts: Contact[] }) {
