@@ -1,6 +1,6 @@
 /* TripScout design tokens v3 — white direction.
-   Source of truth: tokens.json. Fonts: Google Fonts (Bricolage Grotesque, Inter, IBM Plex Mono, Anek Bangla, Noto Sans Bengali). */
-@import url('https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap');
+   Source of truth: tokens.json. Fonts: Google Fonts (Bricolage Grotesque, Inter, IBM Plex Mono, Anek Bangla, Hind Siliguri). */
+@import url('https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap');
 
 :root {
   /* surfaces */
@@ -33,7 +33,7 @@
   --ts-font-body: Inter, system-ui, sans-serif;
   --ts-font-data: 'IBM Plex Mono', ui-monospace, monospace;
   --ts-font-bn-display: 'Anek Bangla', 'Noto Sans Bengali', sans-serif;
-  --ts-font-bn-body: 'Noto Sans Bengali', 'Anek Bangla', sans-serif;
+  --ts-font-bn-body: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
 
   /* space (4-based) */
   --ts-space-1: 4px;  --ts-space-2: 8px;  --ts-space-3: 12px; --ts-space-4: 16px;
@@ -69,6 +69,12 @@
 }
 
 html[lang="bn"], .ts-bn { font-family: var(--ts-font-bn-body); line-height: 1.75; }
+/* On Bengali pages every role uses a Bengali face, so buttons, badges and labels never fall back to a device font. */
+html[lang="bn"] {
+  --ts-font-body: var(--ts-font-bn-body);
+  --ts-font-display: var(--ts-font-bn-display);
+  --ts-font-data: var(--ts-font-bn-body); /* a mono face would supply spaces and commas, leaving gaps */
+}
 
 /* ---- core primitives ---- */
 .ts-card    { background: var(--ts-surface-page); border: var(--ts-border); border-radius: var(--ts-radius-card); }

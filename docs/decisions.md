@@ -72,3 +72,6 @@ OPEN: Sweet Happy Journey (published) ranks outside the top 20.
 ## Product owner, 2026-12-07: deployment
 - **Same VM as BunnyCal, kept as separate as possible**, with images on **public Docker Hub**. This replaces blueprint v3.1's GHCR and TripScout-owned Caddy: BunnyCal's Caddy is the only proxy. No Cloudflare and no separate worker yet.
 - **The site is public from the first deployment**, with no preview password. This supersedes CLAUDE.md's "nothing published publicly". Open items: `docs/deployment.md` §7.
+
+## Product owner, 2026-12-07: Bengali type
+- **Anek Bangla for headings (700 at most), Hind Siliguri for everything else**, replacing Noto Sans Bengali. Body line height stays 1.75; headings 1.35. `design/DESIGN.md` and the tokens are updated.

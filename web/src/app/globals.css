@@ -5,7 +5,14 @@
 html { color: var(--ts-text); background: var(--ts-surface-page); }
 body { font-family: var(--ts-font-body); }
 html[lang="bn"] body { font-family: var(--ts-font-bn-body); }
-html[lang="bn"] .font-display { font-family: var(--ts-font-bn-display); line-height: 1.3; }
+html[lang="bn"] .font-display { font-family: var(--ts-font-bn-display); line-height: 1.35; }
+html[lang="bn"] .font-display.font-extrabold { font-weight: 700; }
+/* Letter spacing made for Latin type squeezes Bengali words together or splits them apart. */
+html[lang="bn"] :is(.font-display, .ts-label, .ts-fact, .tracking-tight, .photo > span) { letter-spacing: normal; }
+html[lang="bn"] .ts-label { font-size: 13px; line-height: 1.7; }
+html[lang="bn"] :is(.text-xs, .text-sm) { line-height: 1.7; }
+/* Bengali words on an English page, such as the language switch. */
+:not(html)[lang="bn"] { font-family: var(--ts-font-bn-body); }
 a { color: var(--ts-brand); }
 :focus-visible { outline: 2px solid var(--ts-brand); outline-offset: 2px; }
 .wrap { max-width: var(--ts-max); margin: 0 auto; padding-left: var(--ts-gutter); padding-right: var(--ts-gutter); }

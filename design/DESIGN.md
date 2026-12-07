@@ -67,8 +67,8 @@ Predominantly white, spacious and photographic, with a premium editorial feel. T
 | Body | Inter 400 | 15–17/1.6 | 15/1.55 |
 | Data: every date, price, count | IBM Plex Mono, tabular-nums | — | — |
 | Label | Plex Mono 500, 11px, uppercase, 0.14em | — | — |
-| Bengali display | Anek Bangla 600–800 | — | — |
-| Bengali body | Noto Sans Bengali, line-height 1.75 | — | — |
+| Bengali display | Anek Bangla 600–700, line-height 1.35, no letter spacing | — | — |
+| Bengali body, labels, buttons | Hind Siliguri, line-height 1.75, no letter spacing | — | — |
 
 ---
 
@@ -230,7 +230,7 @@ The **first 3 packages** from a new source require manual review before publishi
 ## 8. Bengali
 
 - Design Bengali as a first-class layout, not a translation pass. Allow about 30% more text length; buttons grow in height and never truncate.
-- Use Anek Bangla for display and Noto Sans Bengali for body, at +1px over the Latin size with line-height 1.7–1.75.
+- Use Anek Bangla for display and Hind Siliguri for everything else, at +1px over the Latin size with line-height 1.7–1.75.
 - `lang="bn"` on Bengali content. URLs carry `/bn/` so shared links open in the sender's language.
 - Bengali labels used in the screens:
   - একই ভিত্তি — সরাসরি তুলনা করা যায় (same basis)
