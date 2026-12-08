@@ -82,9 +82,9 @@ export const TourSkeleton = () => (
           <Bar className="h-4 w-48" /><Bar className="h-9 w-full md:h-14 md:w-4/5" /><Bar className="h-9 w-2/3 md:hidden" />
           <div className="flex flex-wrap gap-2">{many(3).map((i) => <Bar key={i} className="h-7 w-24 !rounded-full" />)}</div>
         </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="flex flex-col gap-2">{many(3).map((i) => <Bar key={i} className="h-24 !rounded-[14px]" />)}</div>
-          <Bar className="h-64 !rounded-card" />
+        <div className="flex flex-wrap gap-2">{['w-28', 'w-36', 'w-32'].map((w) => <Bar key={w} className={`h-12 !rounded-control ${w}`} />)}</div>
+        <div className="flex flex-col gap-4">
+          <Bar className="h-8 w-40" />{many(3).map((i) => <Bar key={i} className="h-20 w-full" />)}
         </div>
       </div>
       <Bar className="h-64 !rounded-card" />

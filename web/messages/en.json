@@ -115,7 +115,11 @@
     "askDates": "Dates on request. Ask the operator when this tour runs.",
     "backTo": "Back to {page}",
     "backHome": "Back to home",
-    "backOnRequest": "Back to dates on request"
+    "backOnRequest": "Back to dates on request",
+    "months": "Months",
+    "onThisPage": "On this page",
+    "datesAndPrices": "Dates & prices",
+    "changeDate": "change date"
   },
   "search": {
     "title": "Find tours",

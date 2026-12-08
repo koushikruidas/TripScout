@@ -1,10 +1,11 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { Availability, ContactButtons, Includes, Photo, Price } from '@/components/ui';
+import { DateGrid } from '@/components/DateGrid';
+import { Availability, ContactButtons, Includes, Operator, Photo, Price } from '@/components/ui';
 import { Link } from '@/i18n/navigation';
 import { operatorFilters, withQuery } from '@/lib/operatorFilters';
 import { api, type Fare } from '@/lib/api';
 import { searchContext } from '@/lib/context';
-import { dayMonth, httpHref, longDate, money, shortDate, telHref, weekday } from '@/lib/format';
+import { dayMonth, httpHref, longDate, money, shortDate, telHref } from '@/lib/format';
 
 type Props = { params: Promise<{ locale: string; slug: string }>; searchParams: Promise<Record<string, string | undefined>> };
 
@@ -84,64 +85,25 @@ export default async function Tour({ params, searchParams }: Props) {
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
         <div className="flex min-w-0 flex-col gap-10">
           <header className="flex flex-col gap-3">
-            <span className="text-sm text-ink-muted">
-              {tour.destination} · <Link href={`/operators/${tour.operatorSlug}`}>{tour.operatorName}</Link>
-            </span>
+            <span className="text-sm text-ink-muted">{tour.destination}</span>
             <h1 className="font-display text-[32px] font-extrabold leading-tight md:text-[52px]">{tour.name}</h1>
+            <Link href={`/operators/${tour.operatorSlug}`} className="flex min-h-target w-fit items-center gap-3">
+              <Operator name={tour.operatorName} /><span aria-hidden="true">→</span>
+            </Link>
             <p className="flex flex-wrap gap-2 text-sm">
               <span className="ts-av ts-av--ask">{t('days', { count: tour.durationDays })}</span>
               {tour.durationNights != null && <span className="ts-av ts-av--ask">{t('nights', { count: tour.durationNights })}</span>}
               {tour.lastCheckedAt && <span className="ts-av ts-av--ask">{t('checked', { date: shortDate(tour.lastCheckedAt, locale) })}</span>}
             </p>
+            <nav aria-label={t('onThisPage')} className="flex flex-wrap gap-2">
+              <a href="#itinerary" className="ts-btn ts-btn--quiet !px-4 !text-ink">{t('dayByDay')} ↓</a>
+              <a href="#departures" className="ts-btn ts-btn--quiet !px-4 !text-ink">{t('datesAndPrices')} ↓</a>
+              <a href="#included" className="ts-btn ts-btn--quiet !px-4 !text-ink">{t('included')} ↓</a>
+            </nav>
             <p className="text-sm text-ink-muted">{t('autoNote')}{locale === 'bn' && <> {t('translatedNote')}</>}</p>
           </header>
 
-          <section className="flex flex-col gap-4">
-            <h2 className="font-display text-[22px] font-extrabold md:text-3xl">{t('chooseDeparture')}</h2>
-            <p className="text-sm text-ink-muted">{t('seatNote')}</p>
-            {!selected && <p>{tour.datesOnRequest ? t('askDates') : t('noDates')}</p>}
-            {selected && (
-              <div className="grid gap-4 md:grid-cols-2">
-                <ul className="flex flex-col gap-2">
-                  {tour.departures.map((d) => (
-                    <li key={d.id}>
-                      <Link href={`/tours/${slug}?${context ? `${context}&` : ''}date=${d.date}`} scroll={false} aria-current={d.date === selected.date}
-                        className={`flex min-h-[64px] flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-[14px] px-4 py-2 !text-ink ${d.date === selected.date ? 'border-2 border-brand shadow-raised' : 'border border-line'}`}>
-                        <span className="flex flex-col whitespace-nowrap"><span className="ts-data text-[17px] font-semibold">{dayMonth(d.date, locale)}</span><span className="text-xs text-ink-muted">{weekday(d.date, locale)}</span></span>
-                        <Price price={twin(d.date)} size="compact" />
-                        <span className="basis-full"><Availability departure={d} /></span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-                <div className="ts-card flex flex-col gap-3 self-start p-5">
-                  <h3 className="font-display text-xl font-semibold">{longDate(selected.date, locale)}</h3>
-                  {faresFor(selected.date).length === 0 && <p className="text-ink-secondary">{t('noFare')}</p>}
-                  {faresFor(selected.date).map((f) => (
-                    <div key={`${f.passengerType}-${f.occupancy}-${f.ageMin}-${f.ageMax}`} className="flex items-center justify-between gap-3 border-b border-line pb-2">
-                      <span className="text-sm">{label(f)}</span>
-                      <span className="flex items-center gap-2"><span className="ts-data font-semibold">{money(f.price.amountMinor, locale)}</span></span>
-                    </div>
-                  ))}
-                  {chosen && (
-                    <p className="text-sm text-ink-secondary">{tp('perPerson')} · <Includes price={chosen} className="" /></p>
-                  )}
-                </div>
-              </div>
-            )}
-          </section>
-
-          <section className="grid gap-6 md:grid-cols-2">
-            {([['included', tour.inclusions], ['notIncluded', tour.exclusions]] as const).map(([key, items]) => (
-              <div key={key} className="flex flex-col gap-2">
-                <h2 className="font-display text-xl font-semibold">{t(key)}</h2>
-                {items.length === 0 ? <p className="text-sm text-ink-muted">{t('notStated')}</p>
-                  : <ul className="flex flex-col gap-2 text-sm text-ink-secondary">{items.map((x) => <li key={x}>{x}</li>)}</ul>}
-              </div>
-            ))}
-          </section>
-
-          <section className="flex flex-col gap-4">
+          <section id="itinerary" className="flex scroll-mt-4 flex-col gap-4">
             <h2 className="font-display text-[22px] font-extrabold md:text-3xl">{t('dayByDay')}</h2>
             {tour.itineraryStatus === 'UNAVAILABLE' ? (
               <p className="rounded-card border border-dashed border-line-control p-4 text-accent-ink">{t('itineraryUnavailable')}</p>
@@ -171,10 +133,47 @@ export default async function Tour({ params, searchParams }: Props) {
               </div>
             )}
           </section>
+
+          <section id="departures" className="flex scroll-mt-4 flex-col gap-4">
+            <h2 className="font-display text-[22px] font-extrabold md:text-3xl">{t('chooseDeparture')}</h2>
+            <p className="text-sm text-ink-muted">{t('seatNote')}</p>
+            {!selected && <p>{tour.datesOnRequest ? t('askDates') : t('noDates')}</p>}
+            {selected && (
+              <div className="flex flex-col gap-4">
+                <DateGrid departures={tour.departures} selected={selected} priceOf={(date) => twin(date)?.price.amountMinor}
+                  href={(date) => `/tours/${slug}?${context ? `${context}&` : ''}date=${date}`} />
+                <div className="ts-card flex flex-col gap-3 p-5">
+                  <h3 className="font-display text-xl font-semibold">{longDate(selected.date, locale)}</h3>
+                  <span><Availability departure={selected} /></span>
+                  {faresFor(selected.date).length === 0 && <p className="text-ink-secondary">{t('noFare')}</p>}
+                  {faresFor(selected.date).map((f) => (
+                    <div key={`${f.passengerType}-${f.occupancy}-${f.ageMin}-${f.ageMax}`} className="flex items-center justify-between gap-3 border-b border-line pb-2">
+                      <span className="text-sm">{label(f)}</span>
+                      <span className="flex items-center gap-2"><span className="ts-data font-semibold">{money(f.price.amountMinor, locale)}</span></span>
+                    </div>
+                  ))}
+                  {chosen && (
+                    <p className="text-sm text-ink-secondary">{tp('perPerson')} · <Includes price={chosen} className="" /></p>
+                  )}
+                </div>
+              </div>
+            )}
+          </section>
+
+          <section id="included" className="grid scroll-mt-4 gap-6 md:grid-cols-2">
+            {([['included', tour.inclusions], ['notIncluded', tour.exclusions]] as const).map(([key, items]) => (
+              <div key={key} className="flex flex-col gap-2">
+                <h2 className="font-display text-xl font-semibold">{t(key)}</h2>
+                {items.length === 0 ? <p className="text-sm text-ink-muted">{t('notStated')}</p>
+                  : <ul className="flex flex-col gap-2 text-sm text-ink-secondary">{items.map((x) => <li key={x}>{x}</li>)}</ul>}
+              </div>
+            ))}
+          </section>
         </div>
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-4 lg:self-start" id="contact">
           <div className="ts-card ts-raised flex flex-col gap-4 p-5">
+            <Operator name={tour.operatorName} />
             {selected && <span className="text-sm text-ink-muted">{longDate(selected.date, locale)}</span>}
             <Price price={chosen} />
             <ContactButtons operator={tour.operatorName} contacts={tour.contacts} />
@@ -190,9 +189,9 @@ export default async function Tour({ params, searchParams }: Props) {
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-10 flex items-center justify-between gap-3 border-t border-line bg-white p-3 md:hidden">
-        <span className="flex flex-col"><Price price={chosen} size="compact" />{selected && <span className="text-xs text-ink-muted">{dayMonth(selected.date, locale)}</span>}</span>
-        {phone ? <a className="ts-btn ts-btn--primary !min-h-target-lg" style={{ color: '#fff' }} href={telHref(phone.value)}>{t('contactOperator')}</a>
-          : <a className="ts-btn ts-btn--primary !min-h-target-lg" style={{ color: '#fff' }} href="#contact">{t('contactOperator')}</a>}
+        <a href="#departures" className="flex min-w-0 flex-col !text-ink"><span className="text-[13px] font-bold leading-snug text-brand">{tour.operatorName}</span><Price price={chosen} size="compact" />{selected && <span className="text-xs text-ink-muted">{dayMonth(selected.date, locale)} · {t('changeDate')}</span>}</a>
+        {phone ? <a className="ts-btn ts-btn--primary !min-h-target-lg shrink-0 whitespace-nowrap" style={{ color: '#fff' }} href={telHref(phone.value)}>{t('contactOperator')}</a>
+          : <a className="ts-btn ts-btn--primary !min-h-target-lg shrink-0 whitespace-nowrap" style={{ color: '#fff' }} href="#contact">{t('contactOperator')}</a>}
       </div>
     </div>
   );

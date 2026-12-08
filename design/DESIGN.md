@@ -69,6 +69,7 @@ Predominantly white, spacious and photographic, with a premium editorial feel. T
 | Label | Plex Mono 500, 11px, uppercase, 0.14em | — | — |
 | Bengali display | Anek Bangla 600–700, line-height 1.35, no letter spacing | — | — |
 | Bengali body, labels, buttons | Hind Siliguri, line-height 1.75, no letter spacing | — | — |
+| Bengali digits ০–৯ in body text, prices and dates | Noto Sans Bengali (loaded for digits only) | — | — |
 
 ---
 
@@ -116,7 +117,7 @@ Pages carry a short note near departure lists: *"Seat notes are operator-reporte
 ### 4.4 Tour card (search results)
 White card, 16px padding, laid out in three zones (they stack on mobile):
 1. A rounded photo (≈230px wide), with an optional `LOWEST ON SAME BASIS` tag (white pill, accent-ink text) on the first ranked result only.
-2. Operator name and "checked {date}"; tour title (H3, links to the tour); route and nights · transport; availability chips for upcoming dates.
+2. Operator block (initials badge, name in bold 17px brand colour, "checked {date}" under it), never small print; tour title (H3, links to the tour); route and nights · transport; availability chips for upcoming dates.
 3. Separated by a 1px left rule: the price with its class and label, any difference list, **View tour** (primary) and a **Compare** checkbox (48px target).
 
 ### 4.5 Result lanes
@@ -131,12 +132,11 @@ Lanes are separated by a 1px rule and 12px of space, not by coloured panels. Sor
 A raised white card with a table: a label column, then one column per tour. The price row shows each price with its badge; "lowest" appears only among `=` prices. Rows that differ from the basis (GST, travel) show a marigold dot and accent-ink text. Below the table: *"'Lowest' is only given among prices on the same basis."*
 
 ### 4.7 Departure & fare selector (tour page)
-- **Left:** a vertical list of departure rows (min-height 64, radius 14). Each row shows the date (mono, 17/600), the weekday, the availability chip, and on the right the twin price with its badge.
-- The **selected** row has a 2px green border plus a soft shadow. Unselected rows have a 1px line.
-- Sold-out and cancelled rows stay listed but muted; the cancelled date is struck through in red.
-- **Right:** a raised fare panel for the selected date, with the long date, one row per occupancy (Twin, Triple, Single, Child 5–11) each with its badge, a basis sentence (green for `=`, accent-ink for `≈`) and a primary button: "Ask about {date}".
+- **Month tabs**, then a grid of that month's dates (min-height 64, radius 14): day number (mono) and weekday. A price appears on each date only when prices differ within that month.
+- The **selected** date has a 2px green border plus a soft shadow. Sold-out and cancelled dates stay listed but muted and labelled; a cancelled date is struck through in red.
+- **Below the grid:** a fare panel for the selected date, with the long date, one row per occupancy (Twin, Triple, Single, Child 5–11) each with its badge, a basis sentence (green for `=`, accent-ink for `≈`) and a primary button: "Ask about {date}".
 - **Dates with no price** (ask/sold/cancelled) replace the fare list with one honest sentence, e.g. *"This date was in the previous brochure but not the latest one. It may still run — please ask the operator before planning around it."*
-- **Mobile:** the same rows stacked full width, and the selected row expands in place to show its occupancy fares.
+- **Mobile:** the same grid, four across (three when prices are shown). The bottom bar's date links to it.
 
 ### 4.8 Itinerary
 - **Desktop:** a 4-column grid of day groups, each with a photo, the day label (mono, muted), a title and one sentence.
@@ -166,14 +166,14 @@ Open each reference file and match its section order and hierarchy.
 - **Search** (`screens/desktop/search.html`): search chips → a mist filter panel on the left (month, nights, getting there, meals, operator, style) → results header with sort → the "Comparing on" basis bar → lanes (§4.5) → compare panel.
 - **Tour** (`screens/desktop/tour.html`):
   - Back link → gallery (1 large photo plus 4 small, with a "View 18 photos" button) → two columns.
-  - **Main column:** title block (operator link, en + bn title, 4 icon facts) → **Choose a departure** (§4.7) → What's included / Not included → Day by day → Payment / Cancellation.
+  - **Main column:** title block (operator link, en + bn title, 4 icon facts) → quick links (day by day, dates and prices, included) → **Day by day** → **Choose a departure** (§4.7) → What's included / Not included → Payment / Cancellation.
   - **Side column:** raised contact card (price, Call, WhatsApp, the booking note) → operator card → original brochure card.
 - **Destination** (`screens/desktop/destination.html`): photo hero with the name in en + bn → intro and 3 facts → "When groups go" monthly bar chart → most compared tours → who runs these tours (listed operators, with the note "participating operators only").
 - **Operator** (`screens/desktop/operator.html`): identity (initials avatar, en + bn name, location, since) plus a raised contact card → stats row (marked illustrative) → their tours → "Where our information comes from" source table.
 
 ### Mobile (390pt wide)
 - **Search** (`screens/mobile/search.html`): sticky search pill plus a filter button with a count → sort chips → result count and basis → lanes with stacked cards (photo on top) → bottom tab bar. Filters open as a full-height bottom sheet (not drawn).
-- **Tour** (`screens/mobile/tour.html`): a full-bleed swipe gallery with a counter → title and fact chips → stacked departure rows (the selected one expands its fares) → accordions (included / not included / payment & cancellation) → timeline → operator row → a **persistent bottom bar** with the selected price, its class and the date, plus **Contact operator** (56px).
+- **Tour** (`screens/mobile/tour.html`): a full-bleed swipe gallery with a counter → title, fact chips and quick links → timeline → month tabs and date grid with the chosen date's fares → accordions (included / not included / payment & cancellation) → operator row → a **persistent bottom bar** with the selected price, its class and the date, plus **Contact operator** (56px).
 - **Contact sheet, Bengali** (`screens/mobile/contact-bn.html`): a bottom sheet over a dimmed page → operator → departure summary with price class and seat note → **ফোন করুন** (primary) / **হোয়াটসঅ্যাপে লিখুন** → the no-booking note.
 
 ### Studio (admin)

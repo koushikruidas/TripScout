@@ -1,6 +1,8 @@
 /* TripScout design tokens v3 — white direction.
    Source of truth: tokens.json. Fonts: Google Fonts (Bricolage Grotesque, Inter, IBM Plex Mono, Anek Bangla, Hind Siliguri). */
 @import url('https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap');
+/* Bengali digits only (the file holds nothing else): Hind Siliguri's digit one is hard to read. */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&text=%E0%A7%A6%E0%A7%A7%E0%A7%A8%E0%A7%A9%E0%A7%AA%E0%A7%AB%E0%A7%AC%E0%A7%AD%E0%A7%AE%E0%A7%AF&display=swap');
 
 :root {
   /* surfaces */
@@ -33,7 +35,7 @@
   --ts-font-body: Inter, system-ui, sans-serif;
   --ts-font-data: 'IBM Plex Mono', ui-monospace, monospace;
   --ts-font-bn-display: 'Anek Bangla', 'Noto Sans Bengali', sans-serif;
-  --ts-font-bn-body: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+  --ts-font-bn-body: 'Noto Sans Bengali', 'Hind Siliguri', sans-serif;
 
   /* space (4-based) */
   --ts-space-1: 4px;  --ts-space-2: 8px;  --ts-space-3: 12px; --ts-space-4: 16px;

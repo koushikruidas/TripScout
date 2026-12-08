@@ -102,8 +102,10 @@ public class Translations {
     /** Every number in the source must still be there, however its digits are written. */
     static boolean numbersPreserved(String source, String translated) {
         // Brochures sometimes split a number with stray spaces ("17. 4 0 Hrs."), so the closed-up reading is accepted too.
-        return containsNumbers(translated, source)
-                || containsNumbers(translated, source.replaceAll("(?<=\\d[.:]?) (?=\\d)", ""));
+        // A digit typed in the middle of a word ("picni9c") is a typing slip, not a number the reader needs.
+        String clean = source.replaceAll("(?<=[a-z])\\d(?=[a-z])", "");
+        return containsNumbers(translated, clean)
+                || containsNumbers(translated, clean.replaceAll("(?<=\\d[.:]?) (?=\\d)", ""));
     }
 
     private static boolean containsNumbers(String translated, String source) {

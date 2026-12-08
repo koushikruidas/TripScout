@@ -19,7 +19,7 @@ module.exports = {
         sans: ['Inter', 'system-ui', 'sans-serif'],
         data: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
         'bn-display': ['"Anek Bangla"', '"Noto Sans Bengali"', 'sans-serif'],
-        bn: ['"Hind Siliguri"', '"Noto Sans Bengali"', 'sans-serif'],
+        bn: ['"Noto Sans Bengali"', '"Hind Siliguri"', 'sans-serif'],
       },
       borderRadius: { control: '12px', card: '18px', photo: '14px', hero: '28px', sheet: '24px' },
       boxShadow: { raised: '0 1px 2px rgba(16,32,30,.05), 0 12px 32px -14px rgba(16,32,30,.16)' },

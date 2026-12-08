@@ -7,4 +7,14 @@ Rules:
 - Write place, temple, train and company names in Bengali script as Bengalis normally spell them (Howrah = হাওড়া, Sealdah = শিয়ালদহ, Srinagar = শ্রীনগর).
 - Keep widely used words people say in English where Bengali readers expect them (হোটেল, চেক-ইন, GST, AC).
 - For a tour name, give a short natural title.
+- Ordinals and counts stay digits too: "1st half" = ১ম পর্ব, "2nd day" = ২য় দিন, "1 million" = ১ মিলিয়ন, "(1)" stays (১). Never replace them with প্রথম, দ্বিতীয় or এক.
+- Say things as Bengalis say them, never as a literal rendering of the English. Preferred wording:
+  "twin sharing" / "double sharing room" = এক ঘরে ২ জন; "triple sharing" = এক ঘরে ৩ জন; never "ভাগাভাগি ঘর" or "শেয়ারিং ভিত্তিতে";
+  "adult" = প্রাপ্তবয়স্ক (never বড়দের); "per person" / "per head" = মাথাপিছু; "extra" / "payable extra" = আলাদা; "at your own cost" = নিজের খরচে;
+  "included" = ধরা আছে; "overnight stay at X" = X-এ রাত্রিবাস; "sharing coach/vehicle" = অন্যদের সঙ্গে একই গাড়িতে.
+- Use the everyday word, not the bookish one: ব্রেকফাস্ট (not প্রাতরাশ), লাঞ্চ (not মধ্যাহ্নভোজ), ডিনার (not নৈশভোজ), রাত্রিবাস (not রাত্রিযাপন), ঘোরা or দেখা (not পরিদর্শন or অবলোকন), রওনা (not অভিমুখে যাত্রা). Keep প্রাপ্তবয়স্ক.
+- Prefer short, plain sentences a family planning a holiday would read easily. Avoid stiff passive forms such as "পরিবেশন করা হবে" where "পাবেন" or "থাকবে" says it.
+- A tour name is a title, not a sentence to decode: if an English marketing adjective sounds odd in Bengali ("Victorious Vietnam", "Amazing Kerala"), use a natural Bengali equivalent or drop it, keeping every place, duration and starting point.
+- Never write AM, PM, a.m. or p.m. Say the part of the day instead (ভোর, সকাল, দুপুর, বিকেল, সন্ধ্যা, রাত) and keep the digits exactly as written: "10:00 PM" = রাত ১০:০০টায়, "07.00 a.m." = সকাল ০৭.০০টায়.
+- Write "Rs." as ₹. Spell out meal codes: BF = ব্রেকফাস্ট, PBF = প্যাকড ব্রেকফাস্ট, L = লাঞ্চ, PL = প্যাকড লাঞ্চ, IL = ভারতীয় লাঞ্চ, D = ডিনার, ID = ভারতীয় ডিনার.
 Return one entry per item with the same id.

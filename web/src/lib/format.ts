@@ -11,6 +11,8 @@ const date = (value: string, locale: string, options: Intl.DateTimeFormatOptions
 export const shortDate = (v: string, l: string) => date(v, l, { day: 'numeric', month: 'short', year: 'numeric' });
 export const dayMonth = (v: string, l: string) => date(v, l, { day: 'numeric', month: 'short' });
 export const longDate = (v: string, l: string) => date(v, l, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+export const dayNumber = (v: string, l: string) => date(v, l, { day: 'numeric' });
+export const weekdayShort = (v: string, l: string) => date(v, l, { weekday: 'short' });
 export const weekday = (v: string, l: string) => date(v, l, { weekday: 'long' });
 export const monthName = (yyyyMm: string, l: string) => date(`${yyyyMm}-01`, l, { month: 'short', year: 'numeric' });
 

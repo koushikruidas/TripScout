@@ -2,7 +2,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { OnRequestTour } from '@/lib/api';
 import { money, shortDate } from '@/lib/format';
-import { Includes, Photo } from './ui';
+import { Includes, Operator, Photo } from './ui';
 
 /** A tour its operator publishes without a date: clearly marked, never mixed with dated tours or ranked by price. */
 export function OnRequestCard({ tour, context = '' }: { tour: OnRequestTour; context?: string }) {
@@ -16,7 +16,7 @@ export function OnRequestCard({ tour, context = '' }: { tour: OnRequestTour; con
     <article className="ts-card flex flex-col gap-4 p-4 md:flex-row">
       <Photo places={tour.places.map((p) => p.slug)} caption={names[0] ?? ''} sizes="(max-width: 768px) 100vw, 230px" className="h-44 rounded-photo md:h-auto md:min-h-[190px] md:w-[230px] md:shrink-0" />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <span className="text-xs text-ink-muted">{tour.operatorName}{tour.lastCheckedAt && <> · {tt('checked', { date: shortDate(tour.lastCheckedAt, locale) })}</>}</span>
+        <Operator name={tour.operatorName} detail={tour.lastCheckedAt ? tt('checked', { date: shortDate(tour.lastCheckedAt, locale) }) : undefined} />
         <h3 className="font-display text-[22px] font-semibold leading-tight md:text-[25px]"><Link href={href} className="!text-ink">{tour.name}</Link></h3>
         <span className="text-sm text-ink-secondary">{tt('days', { count: tour.durationDays })} · {names.join(', ')}</span>
         <span className="ts-av ts-av--ask w-fit">{t('badge')}</span>

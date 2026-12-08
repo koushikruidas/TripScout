@@ -5,6 +5,21 @@ import { PHOTOS } from '@/lib/photos';
 import { priceNotes, type Priced } from '@/lib/price';
 import { Picture } from './Picture';
 
+export const initialsOf = (name: string) => name.split(' ').map((w) => w[0]).slice(0, 2).join('');
+
+/** Who runs the tour. Tours come from many operators, so the name is never small print. */
+export function Operator({ name, detail }: { name: string; detail?: string }) {
+  return (
+    <span className="flex items-center gap-3">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-tint text-sm font-bold text-brand" aria-hidden="true">{initialsOf(name)}</span>
+      <span className="flex min-w-0 flex-col">
+        <span className="text-[17px] font-bold leading-snug text-brand">{name}</span>
+        {detail && <span className="text-xs text-ink-muted">{detail}</span>}
+      </span>
+    </span>
+  );
+}
+
 /** What a price includes, in words. Anything the source doesn't state is something to ask the operator. */
 export function Includes({ price, className = 'text-xs text-ink-muted' }: { price: Priced; className?: string }) {
   const t = useTranslations('price');
