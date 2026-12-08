@@ -1,3 +1,4 @@
+import { alternates } from '@/lib/seo';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { TourCard } from '@/components/TourCard';
@@ -13,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale, slug } = await params;
   setRequestLocale(locale);
   const destination = (await api.destinations()).find((d) => d.slug === slug);
-  return destination ? { title: (locale === 'bn' && destination.nameBn) || destination.name } : {};
+  return destination ? { title: (locale === 'bn' && destination.nameBn) || destination.name, alternates: alternates(locale, `/destinations/${slug}`) } : {};
 }
 
 export default async function DestinationPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {

@@ -1,3 +1,4 @@
+import { alternates } from '@/lib/seo';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Combobox } from '@/components/Combobox';
 import { ScopeTabs, toScope } from '@/components/Scope';
@@ -11,8 +12,9 @@ import { destinationOptions, operatorOptions } from '@/lib/options';
 type Query = Partial<Record<'destination' | 'month' | 'operator' | 'maxDays' | 'sort' | 'scope', string>>;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
-  const t = await getTranslations({ locale: (await params).locale, namespace: 'search' });
-  return { title: t('title') };
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'search' });
+  return { title: t('title'), alternates: alternates(locale, '/search') };
 }
 
 export default async function Search({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<Query> }) {

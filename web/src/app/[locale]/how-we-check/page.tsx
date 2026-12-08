@@ -1,4 +1,11 @@
+import { alternates } from '@/lib/seo';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'how' });
+  return { title: t('title'), alternates: alternates(locale, '/how-we-check') };
+}
 
 export default async function HowWeCheck({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

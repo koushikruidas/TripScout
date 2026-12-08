@@ -1,3 +1,4 @@
+import { alternates } from '@/lib/seo';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Combobox } from '@/components/Combobox';
 import { byScope } from '@/components/Scope';
@@ -8,6 +9,10 @@ import { dayMonth, num, weekday } from '@/lib/format';
 import { destinationOptions } from '@/lib/options';
 
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  return { alternates: alternates((await params).locale) };
+}
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

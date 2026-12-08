@@ -1,3 +1,4 @@
+import { alternates } from '@/lib/seo';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { GoogleListing } from '@/components/GoogleListing';
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale, slug } = await params;
   setRequestLocale(locale);
   const operator = (await api.operators()).find((o) => o.slug === slug);
-  return operator ? { title: operator.name } : {};
+  return operator ? { title: operator.name, alternates: alternates(locale, `/operators/${slug}`) } : {};
 }
 
 export default async function OperatorPage({ params, searchParams }:

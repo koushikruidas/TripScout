@@ -1,3 +1,4 @@
+import { alternates } from '@/lib/seo';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { OnRequestCard } from '@/components/OnRequestCard';
 import { byScope } from '@/components/Scope';
@@ -8,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'onRequest' });
-  return { title: t('title') };
+  return { title: t('title'), alternates: alternates(locale, '/on-request') };
 }
 
 export default async function OnRequestPage({ params }: { params: Promise<{ locale: string }> }) {

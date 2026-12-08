@@ -1,3 +1,4 @@
+import { alternates } from '@/lib/seo';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { byScope } from '@/components/Scope';
 import { Photo } from '@/components/ui';
@@ -5,6 +6,12 @@ import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'home' });
+  return { title: t('destinationsTitle'), alternates: alternates(locale, '/destinations') };
+}
 
 export default async function Destinations({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

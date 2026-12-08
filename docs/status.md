@@ -53,7 +53,7 @@ Not done: child-charge wording isn't exposed in the API; the live fetch path has
 - shadcn/ui not used; the design's own primitives are.
 - Footer keeps the design's wording "participating operators", although no operator has agreed to participate. Needs a decision before launch.
 - Bengali strings are machine-written and unreviewed; tour names and brochure text stay in English.
-- The site is set to `noindex`. Not done: SEO metadata/sitemap/structured data, ISR for lists, contact-click tracking, report/takedown and legal pages, consent, frontend tests.
+- Search engines may list the site since 2026-12-08 (robots.txt, sitemap, canonical and language links). Not done: structured data, ISR for lists, contact-click tracking, report/takedown and legal pages, consent, frontend tests.
 
 ## Bengali content (added 2026-11-27)
 Tour names, itineraries, night stays, inclusions, exclusions and operator names are translated by Claude (`--command=translate`; also after the nightly check) and stored in `translation`, keyed by source text. A translation that loses or changes a number is not used (English shown instead). Place names are hand-entered Bengali aliases. Dates and prices are formatted from data. Bengali pages say the text was translated automatically. **Not reviewed by a Bengali reader.** Uses the local Claude CLI, like extraction. All tour text was re-translated on 2026-12-08 with everyday-wording rules (`translation-prompt.txt`); the previous text is in `data/translation-before-2026-12-08.sql` (local, not in git). Still not reviewed by a Bengali reader.
@@ -107,5 +107,5 @@ Each card shows Google's component with rating and count. Every card viewed is o
 - Kinghills and Southern Travels approved and published (2026-11-29). Pictures added for their seven new places.
 
 ## Deployment (live since 2026-12-07)
-https://tripscout.co.in runs on BunnyCal's VM, public (owner; no password), still `noindex`. Push to `main` deploys (GitHub environment `TripScout_Production`, public Docker Hub images). BunnyCal's Caddy reaches the website over the `edge` network; that change is applied on the VM but **not yet committed in BunnyCal-api**. Production database loaded from local on 2026-12-07 (216 published tours) and is now the master. Runbook: `docs/deployment.md`.
+https://tripscout.co.in runs on BunnyCal's VM, public (owner; no password), open to search engines since 2026-12-08. Push to `main` deploys (GitHub environment `TripScout_Production`, public Docker Hub images). BunnyCal's Caddy reaches the website over the `edge` network; that change is applied on the VM but **not yet committed in BunnyCal-api**. Production database loaded from local on 2026-12-07 (216 published tours) and is now the master. Runbook: `docs/deployment.md`.
 Open: no Google Maps key in production (no rating blocks); nightly source check off (data last checked 2026-11-29); no database backup or monitoring; legal/privacy pages and consent missing.

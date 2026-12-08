@@ -1,3 +1,4 @@
+import { INDEXABLE } from '@/lib/seo';
 import type { Metadata, Viewport } from 'next';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: t('lead'),
     openGraph: { type: 'website', siteName: 'TripScout', locale: locale === 'bn' ? 'bn_IN' : 'en_IN', images: [image] },
     twitter: { card: 'summary_large_image', images: [image] },
-    robots: { index: false },
+    robots: { index: INDEXABLE },
   };
 }
 

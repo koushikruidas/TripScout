@@ -1,3 +1,4 @@
+import { alternates } from '@/lib/seo';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Combobox } from '@/components/Combobox';
 import { GoogleRating } from '@/components/GoogleListing';
@@ -12,7 +13,7 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'operator' });
-  return { title: t('listTitle') };
+  return { title: t('listTitle'), alternates: alternates(locale, '/operators') };
 }
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | undefined>> };

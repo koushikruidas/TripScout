@@ -1,3 +1,4 @@
+import { alternates } from '@/lib/seo';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { DateGrid } from '@/components/DateGrid';
 import { Availability, ContactButtons, Includes, Operator, Photo, Price } from '@/components/ui';
@@ -12,8 +13,10 @@ type Props = { params: Promise<{ locale: string; slug: string }>; searchParams: 
 export async function generateMetadata({ params }: Props) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
-  const tour = await api.tour(slug);
-  return { title: `${tour.name} · ${tour.operatorName}` };
+  const [tour, t] = await Promise.all([api.tour(slug), getTranslations({ locale, namespace: 'tour' })]);
+  const title = `${tour.name} · ${tour.operatorName}`;
+  // Only what the operator published: name, operator and length.
+  return { title, description: `${title} · ${t('days', { count: tour.durationDays })}`, alternates: alternates(locale, `/tours/${slug}`) };
 }
 
 const ORDER = ['DOUBLE', 'TRIPLE', 'SINGLE'];

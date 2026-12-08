@@ -109,7 +109,7 @@ cp Caddyfile Caddyfile.before-tripscout && cp docker-compose.yaml docker-compose
 cp ~/tripscout-edge/Caddyfile ~/tripscout-edge/docker-compose.yaml .
 docker compose config -q && docker compose up -d --no-deps --force-recreate caddy                           # few seconds' interruption
 ```
-**5.3 Check:** `curl https://api.bunnycal.io/actuator/health` (UP), then open https://tripscout.co.in. The site is public from this moment (it stays `noindex`, so search engines are asked not to list it).
+**5.3 Check:** `curl https://api.bunnycal.io/actuator/health` (UP), then open https://tripscout.co.in. The site is public from this moment. Search engines may list it (`INDEXABLE` in `web/src/lib/seo.ts`).
 
 **Undo:** copy the two `.before-tripscout` files back and run the last command again.
 

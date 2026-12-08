@@ -78,3 +78,4 @@ OPEN: Sweet Happy Journey (published) ranks outside the top 20.
 - **2026-12-08 (owner): Bengali digits use Noto Sans Bengali** (loaded for ০–৯ only). Hind Siliguri's ১ was not readable in prices.
 - **2026-12-08 (owner): the operator must be easy to see** wherever a tour is shown, in both languages and layouts: initials badge and bold name, not small print.
 - **2026-12-08 (owner): the tour page shows the day-by-day plan before the dates**, and dates as a month grid instead of one row each.
+- **2026-12-08 (owner): search engines may list the site** (`INDEXABLE` in `web/src/lib/seo.ts`), with these still open: no legal or privacy pages or consent, footer says "participating operators" though none has agreed, nightly source check off, Bengali unreviewed.
