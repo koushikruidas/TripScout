@@ -26,6 +26,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     openGraph: { type: 'website', siteName: 'TripScout', locale: locale === 'bn' ? 'bn_IN' : 'en_IN', images: [image] },
     twitter: { card: 'summary_large_image', images: [image] },
     robots: { index: INDEXABLE },
+    // Google Search Console ownership (2026-12-09). Public by design; removing it un-verifies the property.
+    verification: { google: 'oFPZMr8MGDiinzjcPnEFEBtF_DPIr3SCOUZjZ_d-TC4' },
   };
 }
 
