@@ -19,7 +19,9 @@
   },
   "footer": {
     "trust": "A discovery and comparison service — not a booking or payment platform. You contact operators directly. Our directory covers participating operators and may not include every tour.",
-    "seatNote": "Seat notes are operator-reported, not live."
+    "seatNote": "Seat notes are operator-reported, not live.",
+    "privacy": "Privacy and cookies",
+    "cookies": "Cookie choices"
   },
   "home": {
     "eyebrow": "Group tours across India and abroad",
@@ -199,5 +201,46 @@
     "INTERNATIONAL": "International",
     "heading_DOMESTIC": "Domestic tours",
     "heading_INTERNATIONAL": "International tours"
+  },
+  "consent": {
+    "label": "Cookie choices",
+    "text": "We count visits with Google Analytics and Microsoft Clarity to see which pages help and which confuse. If you accept, they may use cookies. If you decline, they still count the visit, but without cookies.",
+    "more": "Read how",
+    "accept": "Accept",
+    "decline": "Decline"
+  },
+  "privacy": {
+    "title": "Privacy and cookies",
+    "updated": "Last updated 9 December 2026",
+    "sections": [
+      {
+        "h": "What TripScout is",
+        "p": "TripScout helps you find and compare group tours. We do not take bookings or payments, and there is no account or sign-in. When you call or message an operator, that happens outside TripScout and under that operator's own privacy practices."
+      },
+      {
+        "h": "What we collect about visits",
+        "p": "To learn how the site is used, we use two tools: Google Analytics (Google) and Microsoft Clarity (Microsoft). They record which pages are opened, from which kind of device and browser, roughly where in the world, how long a visit lasts, and what is clicked or scrolled. Clarity can also replay a visit as a recording of the screen. Clarity hides what is typed into form fields. We do not ask for your name, phone number or email on this site, and we do not send any to these tools."
+      },
+      {
+        "h": "Your choice",
+        "p": "The first time you visit, you can accept or decline. If you accept, Google Analytics and Clarity may set cookies to recognise you across visits. If you decline, they still count the visit, but without cookies, so a visit cannot be linked to your earlier ones. You can change your choice at any time with “Cookie choices” at the bottom of any page."
+      },
+      {
+        "h": "What is stored in your browser",
+        "p": "Your accept or decline is saved in your browser so that we do not ask again. It is not sent to us. Accepting also allows the cookies of the two tools above."
+      },
+      {
+        "h": "Google ratings on operator pages",
+        "p": "Where an operator page shows a Google rating, Google's own component loads from Google and may receive your IP address and browser details, as any embedded Google content does."
+      },
+      {
+        "h": "What we do with it",
+        "p": "We use it only to understand and improve TripScout, such as which pages are confusing. We do not sell it and do not use it for advertising. The tools are run by Google and Microsoft, who handle the data under their own privacy policies and may process it outside India."
+      },
+      {
+        "h": "Changes to this page",
+        "p": "This page will be updated as the site changes."
+      }
+    ]
   }
 }

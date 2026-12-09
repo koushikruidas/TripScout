@@ -53,6 +53,8 @@ Environment `TripScout_Production` secrets (the pipeline's `images` job also nee
 POSTGRES_PASSWORD=<openssl rand -hex 24>
 GOOGLE_DRIVE_API_KEY=...
 GOOGLE_MAPS_BROWSER_KEY=...
+GA_MEASUREMENT_ID=G-XXXXXXXXXX      # optional: Google Analytics 4
+CLARITY_PROJECT_ID=xxxxxxxxxx       # optional: Microsoft Clarity
 TRIPSCOUT_CHECK_ENABLED=false
 ```
 Keep a copy in your password manager: GitHub secrets cannot be read back. Every deploy overwrites the server's `.env` with this secret, so change settings here, not on the server. `POSTGRES_PASSWORD` takes effect only when the database is first created.

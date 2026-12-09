@@ -5,13 +5,16 @@ import createNextIntlPlugin from 'next-intl/plugin';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-// The browser key for Google's rating component lives in the repository's .env with the other keys. Only this one
-// variable is read here; a real environment variable wins.
+// Browser keys and tracking IDs live in the repository's .env with the other keys. Only these variables are read
+// here; a real environment variable wins.
 try {
-  const line = readFileSync(path.join(here, '..', '.env'), 'utf8').match(/^GOOGLE_MAPS_BROWSER_KEY=(.*)$/m);
-  if (line) process.env.GOOGLE_MAPS_BROWSER_KEY ||= line[1].trim();
+  const env = readFileSync(path.join(here, '..', '.env'), 'utf8');
+  for (const name of ['GOOGLE_MAPS_BROWSER_KEY', 'GA_MEASUREMENT_ID', 'CLARITY_PROJECT_ID']) {
+    const line = env.match(new RegExp(`^${name}=(.*)$`, 'm'));
+    if (line) process.env[name] ||= line[1].trim();
+  }
 } catch {
-  // no .env: operator pages simply have no Google block
+  // no .env: operator pages have no Google block, and no analytics load
 }
 
 /** The root is the repository so that design/tokens can be imported directly (one source of truth). */

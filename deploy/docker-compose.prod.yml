@@ -56,6 +56,8 @@ services:
     environment:
       API_URL: http://api:8080
       GOOGLE_MAPS_BROWSER_KEY: ${GOOGLE_MAPS_BROWSER_KEY:-}
+      GA_MEASUREMENT_ID: ${GA_MEASUREMENT_ID:-}
+      CLARITY_PROJECT_ID: ${CLARITY_PROJECT_ID:-}
     depends_on:
       api: { condition: service_healthy }
     healthcheck:

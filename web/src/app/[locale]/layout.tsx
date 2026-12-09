@@ -4,6 +4,7 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Footer, Header, TabBar } from '@/components/Chrome';
+import { Analytics } from '@/components/Analytics';
 import { routing } from '@/i18n/routing';
 import '../../../../design/tokens/tokens.css';
 import '../globals.css';
@@ -47,6 +48,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <main>{children}</main>
           <Footer />
           <TabBar />
+          <Analytics />
         </NextIntlClientProvider>
       </body>
     </html>

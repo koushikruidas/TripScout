@@ -17,7 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     get<components['schemas']['SearchResult']>('/search'), get<OnRequestTour[]>('/on-request'),
     get<Destination[]>('/destinations'), get<Operator[]>('/operators'),
   ]);
-  const paths = ['', '/search', '/destinations', '/operators', '/on-request', '/how-we-check',
+  const paths = ['', '/search', '/destinations', '/operators', '/on-request', '/how-we-check', '/privacy',
     ...destinations.map((d) => `/destinations/${d.slug}`), ...operators.map((o) => `/operators/${o.slug}`),
     ...[...search.items, ...onRequest].map((t) => `/tours/${t.slug}`)];
   return [...new Set(paths)].flatMap((path) => ['en', 'bn'].map((locale) => ({

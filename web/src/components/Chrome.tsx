@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { OPEN_EVENT } from '@/components/ConsentBanner';
 import { Link, usePathname } from '@/i18n/navigation';
 
 /** The product owner's wordmark (docs/decisions.md); replaces the mark in design/DESIGN.md §4.9. */
@@ -79,6 +80,10 @@ export function Footer() {
       <div className="wrap flex flex-col gap-3 text-sm text-ink-secondary">
         <p className="max-w-3xl">{t('trust')}</p>
         <p className="text-ink-muted">{t('seatNote')}</p>
+        <p className="flex flex-wrap gap-x-5">
+          <Link href="/privacy" className="inline-flex min-h-target items-center underline">{t('privacy')}</Link>
+          <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))} className="inline-flex min-h-target items-center underline">{t('cookies')}</button>
+        </p>
       </div>
     </footer>
   );
