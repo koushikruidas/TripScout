@@ -17,8 +17,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   // Link previews (WhatsApp, Facebook, X). Titles and descriptions are left out so that each page's own are used.
   // The image has words on it, so each language has its own.
   const image = { width: 1200, height: 630, ...(locale === 'bn'
-    ? { url: '/og-bn.jpg', alt: 'TripScout: বেড়ানোর আগে, হিসেবটা মিলিয়ে নিন' }
-    : { url: '/og.jpg', alt: 'TripScout: compare group tours from many operators, in one place' }) };
+    ? { url: '/og-bn.jpg?v=2', alt: 'TripScout: বেড়ানোর আগে, হিসেবটা মিলিয়ে নিন' }
+    : { url: '/og.jpg?v=2', alt: 'TripScout: compare group tours from many operators, in one place' }) };
   return {
     metadataBase: new URL('https://tripscout.co.in'),
     title: { default: `TripScout · ${t('title')}`, template: '%s · TripScout' },

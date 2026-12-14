@@ -1,5 +1,5 @@
 import 'server-only';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { routing } from '@/i18n/routing';
 
@@ -65,8 +65,10 @@ export function stories(locale: string): Story[] {
 /** The link-preview picture: this language's own (scripts/story-og.mjs), or the hero photo if none was made. */
 export function preview(locale: string, s: Story) {
   const own = `/stories/${s.slug}/og-${locale}.jpg`;
-  return existsSync(path.join(process.cwd(), 'public', own))
-    ? { url: own, width: 1200, height: 630, alt: s.title }
+  const file = path.join(process.cwd(), 'public', own);
+  return existsSync(file)
+    // The size changes the address when the picture is redrawn, so chats and caches fetch it again.
+    ? { url: `${own}?v=${statSync(file).size}`, width: 1200, height: 630, alt: s.title }
     : { url: s.hero, width: 1536, height: 1024, alt: s.heroAlt };
 }
 

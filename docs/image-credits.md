@@ -18,3 +18,4 @@ Link-preview images `web/public/og.jpg` (English) and `og-bn.jpg` (Bengali), sam
 
 ## Story images
 `web/public/stories/daringbadi-gopalpur/*.jpg` (9 files): AI-generated with ChatGPT image generation on the product owner's account, 2026-12-14, for the Daringbadi–Gopalpur story. Illustrations, not photographs of the named places (the waterfall is not Midubanda itself). Every story page says so under the text.
+2026-12-14: both link-preview images redrawn so that the logo and words sit in the middle square that WhatsApp shows. New scene AI-generated with ChatGPT on the product owner's account (`web/scripts/og-home-scene.jpg`, no lettering; an imagined place and imagined people), words added by `web/scripts/home-og.mjs`.

@@ -1,6 +1,7 @@
 // Link-preview images (1200x630) for one story, one per language: node scripts/story-og.mjs <slug>
 // Draws the story's hero photo, the wordmark and the headline in headless Chrome, so Bengali is shaped correctly.
-// Needs macOS (sips) and Google Chrome. The headline is the title, split at its first ":".
+// Some chats (WhatsApp) show only the middle 630x630 square, so the wordmark and words stay inside it.
+// The words are the short search title (seoTitle), split at its first ":". Needs macOS (sips) and Google Chrome.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -20,24 +21,31 @@ for (const locale of ['en', 'bn']) {
   if (!existsSync(source)) continue;
   const header = readFileSync(source, 'utf8');
   const field = (name) => header.match(new RegExp(`^${name}: (.*)$`, 'm'))[1];
-  const [head, ...rest] = field('title').split(': ');
+  const [head, ...rest] = field('seoTitle').split(': ');
   const font = locale === 'bn' ? "'Anek Bangla'" : "'Bricolage Grotesque'";
   const html = `<!doctype html><html lang="${locale}"><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;700&family=Bricolage+Grotesque:wght@500;800&display=block">
 <style>
   body { margin: 0; width: 1200px; height: 630px; overflow: hidden; position: relative; font-family: ${font}, sans-serif; color: #fff; }
   .hero { position: absolute; width: 1200px; height: 630px; object-fit: cover; }
-  .shade { position: absolute; inset: 0; background: linear-gradient(transparent 30%, rgba(16,32,30,.88) 100%); }
-  .mark { position: absolute; left: 56px; top: 44px; background: #fff; border-radius: 18px; padding: 12px 22px; }
-  .mark img { display: block; height: 64px; }
-  .words { position: absolute; left: 56px; right: 56px; bottom: 48px; }
-  h1 { margin: 0; font-size: ${locale === 'bn' ? 66 : 60}px; line-height: ${locale === 'bn' ? 1.35 : 1.15}; font-weight: ${locale === 'bn' ? 700 : 800}; text-wrap: balance; }
-  p { margin: 12px 0 0; font-size: 32px; font-weight: 500; line-height: 1.5; }
+  .shade { position: absolute; inset: 0; background: radial-gradient(ellipse 620px 520px at 50% 58%, rgba(16,32,30,.82), rgba(16,32,30,.45) 70%, rgba(16,32,30,.15)); }
+  .safe { position: absolute; left: 315px; top: 0; width: 570px; height: 630px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .mark { background: #fff; border-radius: 20px; padding: 14px 26px; margin-bottom: 36px; }
+  .mark img { display: block; height: 76px; }
+  h1 { margin: 0; width: 100%; font-size: ${locale === 'bn' ? 90 : 88}px; line-height: ${locale === 'bn' ? 1.3 : 1.08}; font-weight: ${locale === 'bn' ? 700 : 800}; text-wrap: balance; }
+  p { margin: 22px 0 0; font-size: 34px; font-weight: 500; line-height: 1.45; text-wrap: balance; }
 </style>
 <img class="hero" src="${pathToFileURL(path.join(images, field('hero')))}">
 <div class="shade"></div>
-<div class="mark"><img src="${pathToFileURL(path.join(web, 'public', 'brand', 'wordmark.png'))}"></div>
-<div class="words"><h1>${escape(head)}</h1>${rest.length ? `<p>${escape(rest.join(': '))}</p>` : ''}</div>`;
+<div class="safe"><div class="mark"><img src="${pathToFileURL(path.join(web, 'public', 'brand', 'wordmark.png'))}"></div>
+<h1>${escape(head)}</h1>${rest.length ? `<p>${escape(rest.join(': '))}</p>` : ''}</div>
+<script>
+  // A long headline shrinks until it takes no more than three lines.
+  document.fonts.ready.then(() => {
+    const h = document.querySelector('h1');
+    for (let size = parseFloat(getComputedStyle(h).fontSize); size > 40 && (h.scrollHeight > 300 || h.scrollWidth > h.clientWidth); size -= 2) h.style.fontSize = size + 'px';
+  });
+</script>`;
   const page = path.join(work, `${locale}.html`);
   const shot = path.join(work, `${locale}.png`);
   writeFileSync(page, html);
