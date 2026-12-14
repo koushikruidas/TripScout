@@ -77,3 +77,6 @@ The OPEN items are listed in `docs/decisions.md` as **R1–R16** for you to deci
 - **Google rating on the operator list** (2026-11-28): the same component, rating and count only, on each card.
 - **Price wording and back navigation** (2026-11-29, product owner): "double shared room" replaces "twin room", with the triple-room price on its own line; "back" on a tour returns to the page it was opened from, and operator and destination pages have a back button to their lists.
 - **Operator list sort and filter** (2026-11-29, product owner): by destination and month; sort by name, next departure or tour count. No sort by Google rating: it was tried the same day and removed by the owner, as it needs a costlier Google service.
+
+## Stories section (2026-12-14)
+The owner asked for a blog ("Stories"). `design/DESIGN.md` has no such screen: the header/footer link and the article layout were added with existing tokens. No data-model or decision-rule change.

@@ -15,3 +15,6 @@ Subjects: hero (Dal Lake), andaman, arunachal-pradesh, dwarka, goa, gujarat, guw
 21 more on 2026-11-29 for international destinations, same method and rules: nepal, bhutan, europe, united-arab-emirates, thailand, sri-lanka, kenya, egypt, vietnam, russia, japan, kazakhstan, uzbekistan, bali, singapore, malaysia, azerbaijan, georgia, greece, cambodia, africa. Region pictures (europe, africa) show one scene from that region.
 7 more on 2026-11-29, same method and rules: badrinath, kedarnath, amarnath, rishikesh, odisha (Konark), ujjain, bhadrachalam. The temples are the model's rendering, not photographs: check them against real ones before launch.
 Link-preview images `web/public/og.jpg` (English) and `og-bn.jpg` (Bengali), same scene (2026-12-07): scene AI-generated with ChatGPT on the product owner's account; logo and headline added afterwards. It is an imagined composite (lake with shikara, snow peaks, hill temple, five travellers), not a real place or real people.
+
+## Story images
+`web/public/stories/daringbadi-gopalpur/*.jpg` (9 files): AI-generated with ChatGPT image generation on the product owner's account, 2026-12-14, for the Daringbadi–Gopalpur story. Illustrations, not photographs of the named places (the waterfall is not Midubanda itself). Every story page says so under the text.

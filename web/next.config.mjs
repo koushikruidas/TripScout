@@ -23,5 +23,6 @@ export default createNextIntlPlugin('./src/i18n/request.ts')({
   devIndicators: false,
   output: 'standalone',                              // small production image (web/Dockerfile)
   outputFileTracingRoot: path.join(here, '..'),
+  outputFileTracingIncludes: { '/*': ['./content/**/*'] }, // stories are read from disk when a page is asked for
   turbopack: { root: path.join(here, '..') },
 });

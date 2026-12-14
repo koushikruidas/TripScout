@@ -15,7 +15,7 @@ function Logo() {
   );
 }
 
-const NAV = [['findTours', '/search'], ['destinations', '/destinations'], ['operators', '/operators'], ['leavingSoon', '/search?sort=DEPARTURE'], ['howWeCheck', '/how-we-check']] as const;
+const NAV = [['findTours', '/search'], ['destinations', '/destinations'], ['operators', '/operators'], ['stories', '/stories'], ['leavingSoon', '/search?sort=DEPARTURE'], ['howWeCheck', '/how-we-check']] as const;
 
 const SLIDE_MS = 240; // the design tokens' base duration
 // Changing language can rebuild the header before the pill arrives, so the slide in progress is kept outside it.
@@ -75,12 +75,14 @@ export function Header() {
 
 export function Footer() {
   const t = useTranslations('footer');
+  const nav = useTranslations('nav');
   return (
     <footer className="mt-section-sm bg-mist pb-24 pt-10 md:mt-section md:pb-10">
       <div className="wrap flex flex-col gap-3 text-sm text-ink-secondary">
         <p className="max-w-3xl">{t('trust')}</p>
         <p className="text-ink-muted">{t('seatNote')}</p>
         <p className="flex flex-wrap gap-x-5">
+          <Link href="/stories" className="inline-flex min-h-target items-center underline">{nav('stories')}</Link>
           <Link href="/privacy" className="inline-flex min-h-target items-center underline">{t('privacy')}</Link>
           <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))} className="inline-flex min-h-target items-center underline">{t('cookies')}</button>
         </p>

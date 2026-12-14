@@ -8,7 +8,7 @@
     "browse": "Browse listed tours",
     "illustrationOf": "Illustration of {place}"
   },
-  "nav": {
+  "nav": { "stories": "Stories",
     "findTours": "Find tours",
     "destinations": "Destinations",
     "leavingSoon": "Leaving soon",
@@ -242,5 +242,6 @@
         "p": "This page will be updated as the site changes."
       }
     ]
-  }
+  },
+  "stories": {"title": "Travel stories", "lead": "Journeys told at an easy pace, to help you choose where to go next.", "minutes": "{count} min read", "breadcrumb": "Breadcrumb", "home": "Home", "imageNote": "The pictures in this story are AI-generated illustrations, not photographs of the places described.", "ctaTitle": "Planning a trip like this?", "ctaButton": "Browse group tours", "tours": "Listed group tours to these places"}
 }
