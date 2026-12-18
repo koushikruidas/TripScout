@@ -95,11 +95,12 @@ export function TabBar() {
   const t = useTranslations('nav');
   const pathname = usePathname();
   if (pathname.startsWith('/tours/')) return null; // the tour page has its own contact bar
+  const on = (href: string) => pathname === href || (href !== '/' && pathname.startsWith(`${href}/`)); // a story keeps its tab lit
   return (
     <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t border-line bg-white md:hidden">
-      {([['discover', '/'], ['search', '/search'], ['destinations', '/destinations'], ['operators', '/operators']] as const).map(([key, href]) => (
-        <Link key={key} href={href} aria-current={pathname === href}
-          className={`flex min-h-target-lg flex-1 items-center justify-center text-sm font-semibold ${pathname === href ? '!text-brand' : '!text-ink-muted'}`}>
+      {([['discover', '/'], ['search', '/search'], ['destinations', '/destinations'], ['operators', '/operators'], ['stories', '/stories']] as const).map(([key, href]) => (
+        <Link key={key} href={href} aria-current={on(href)}
+          className={`flex min-h-target-lg flex-auto items-center justify-center whitespace-nowrap px-1.5 text-[13px] font-semibold max-[340px]:px-1 max-[340px]:text-[11px] min-[400px]:text-sm ${on(href) ? '!text-brand' : '!text-ink-muted'}`}>
           {t(key)}
         </Link>
       ))}
