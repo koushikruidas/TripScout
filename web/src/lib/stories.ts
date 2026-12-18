@@ -5,10 +5,14 @@ import { routing } from '@/i18n/routing';
 
 /**
  * Stories are files: content/stories/<slug>/<locale>.md, photos in public/stories/<slug>/. Each language is written
- * separately. The markdown used is only what stories need: paragraphs, "## " headings, *emphasis*, and
- * "![alt](file.jpg)" on its own line. A future `published` date keeps a story hidden until that day (IST).
+ * separately. The markdown used is only what stories need: paragraphs, "## " headings, *emphasis*, **bold**,
+ * "- " bullet lists, pipe tables, and "![alt](file.jpg)" on its own line. A future `published` date keeps a story hidden until that day (IST).
  */
-export type Block = { kind: 'heading' | 'text' | 'lead'; text: string } | { kind: 'image'; src: string; alt: string };
+export type Block =
+  | { kind: 'heading' | 'text' | 'lead'; text: string }
+  | { kind: 'image'; src: string; alt: string }
+  | { kind: 'list'; items: string[] }
+  | { kind: 'table'; head: string[]; rows: string[][]; right: boolean[] };
 export type Story = {
   slug: string; title: string; seoTitle: string; description: string; published: string; destinations: string[];
   hero: string; heroAlt: string; blocks: Block[]; minutes: number;
@@ -29,10 +33,17 @@ function parse(slug: string, source: string): Story {
     const image = b.match(/^!\[(.*)\]\((.+)\)$/);
     if (image) return { kind: 'image', alt: image[1], src: file(image[2]) };
     if (b.startsWith('## ')) return { kind: 'heading', text: b.slice(3) };
+    const lines = b.split('\n');
+    if (lines.every((l) => l.startsWith('- '))) return { kind: 'list', items: lines.map((l) => l.slice(2).trim()) };
+    if (lines.length > 2 && lines.every((l) => l.startsWith('|')) && /^\|[\s:|-]+\|$/.test(lines[1])) {
+      const cells = (l: string) => l.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+      return { kind: 'table', head: cells(lines[0]), right: cells(lines[1]).map((c) => c.endsWith(':')), rows: lines.slice(2).map(cells) };
+    }
     if (/^\*[^*]+\*$/.test(b)) return { kind: 'lead', text: b.slice(1, -1) };
     return { kind: 'text', text: b };
   });
-  const words = blocks.reduce((n, b) => n + (b.kind === 'image' ? 0 : b.text.split(/\s+/).length), 0);
+  const words = blocks.reduce((n, b) => n + (b.kind === 'text' || b.kind === 'lead' || b.kind === 'heading' ? b.text.split(/\s+/).length
+    : b.kind === 'list' ? b.items.join(' ').split(/\s+/).length : 0), 0);
   return {
     slug, title: meta.title, seoTitle: meta.seoTitle, description: meta.description, published: meta.published,
     destinations: (meta.destinations ?? '').split(',').map((d) => d.trim()).filter(Boolean),

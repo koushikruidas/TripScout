@@ -34,8 +34,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-/** *Emphasis* inside a paragraph. */
-const inline = (text: string) => text.split(/\*([^*]+)\*/).map((part, i) => (i % 2 ? <em key={i}>{part}</em> : <Fragment key={i}>{part}</Fragment>));
+/** **Bold** and *emphasis* inside a paragraph, list item or table cell. */
+const inline = (text: string) => text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/).map((part, i) => {
+  if (part.startsWith('**')) return <strong key={i}>{part.slice(2, -2)}</strong>;
+  if (part.startsWith('*') && part.length > 2) return <em key={i}>{part.slice(1, -1)}</em>;
+  return <Fragment key={i}>{part}</Fragment>;
+});
 
 export default async function StoryPage({ params }: Props) {
   const { locale, slug } = await params;
@@ -56,10 +60,19 @@ export default async function StoryPage({ params }: Props) {
     datePublished: s.published, image: `${SITE}${s.hero}`, mainEntityOfPage: `${SITE}/${locale}/stories/${slug}`,
     publisher: { '@type': 'Organization', name: 'TripScout', url: SITE },
   };
+  const crumbs = {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: t('home'), item: `${SITE}/${locale}` },
+      { '@type': 'ListItem', position: 2, name: t('title'), item: `${SITE}/${locale}/stories` },
+      { '@type': 'ListItem', position: 3, name: s.title, item: `${SITE}/${locale}/stories/${slug}` },
+    ],
+  };
 
   return (
     <article className="wrap flex flex-col gap-8 pt-4">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs).replace(/</g, '\\u003c') }} />
       <nav aria-label={t('breadcrumb')} className="flex flex-wrap items-center gap-x-2 text-sm text-ink-muted">
         <Link href="/" className="inline-flex min-h-target items-center underline">{t('home')}</Link>
         <span aria-hidden="true">/</span>
@@ -81,6 +94,17 @@ export default async function StoryPage({ params }: Props) {
           if (b.kind === 'lead') return null;
           if (b.kind === 'heading') return <h2 key={i} className="mt-8 font-display text-[24px] font-extrabold leading-snug md:text-[30px]">{b.text}</h2>;
           if (b.kind === 'image') return <Picture key={i} frame="my-3 aspect-[3/2] rounded-card" src={b.src} alt={b.alt} fill sizes="(max-width: 712px) 100vw, 680px" />;
+          if (b.kind === 'list') return <ul key={i} className="flex list-disc flex-col gap-2 pl-6">{b.items.map((item, j) => <li key={j}>{inline(item)}</li>)}</ul>;
+          if (b.kind === 'table') {
+            return (
+              <div key={i} className="my-2 overflow-x-auto rounded-card border border-subtle">
+                <table className="w-full border-collapse text-base">
+                  <thead className="bg-mist"><tr>{b.head.map((h, j) => <th key={j} scope="col" className={`px-4 py-3 font-bold ${b.right[j] ? 'text-right' : 'text-left'}`}>{h}</th>)}</tr></thead>
+                  <tbody>{b.rows.map((row, r) => <tr key={r} className="border-t border-subtle">{row.map((c, j) => <td key={j} className={`px-4 py-3 ${b.right[j] ? 'whitespace-nowrap text-right' : ''}`}>{inline(c)}</td>)}</tr>)}</tbody>
+                </table>
+              </div>
+            );
+          }
           return <p key={i}>{inline(b.text)}</p>;
         })}
         <p className="mt-4 text-sm text-ink-muted">{t('imageNote')}</p>
