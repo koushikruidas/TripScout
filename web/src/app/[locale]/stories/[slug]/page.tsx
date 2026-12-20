@@ -25,6 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: s.seoTitle,
     description: s.description,
+    ...(s.keywords.length ? { keywords: s.keywords } : {}),
     alternates: {
       canonical: url(locale),
       languages: { ...Object.fromEntries(written.map((l) => [l, url(l)])), 'x-default': url(written[0]) },
@@ -57,7 +58,9 @@ export default async function StoryPage({ params }: Props) {
 
   const jsonLd = {
     '@context': 'https://schema.org', '@type': 'BlogPosting', headline: s.title, description: s.description, inLanguage: locale,
-    datePublished: s.published, image: `${SITE}${s.hero}`, mainEntityOfPage: `${SITE}/${locale}/stories/${slug}`,
+    datePublished: s.published, dateModified: s.published, wordCount: s.words, articleSection: 'Travel',
+    ...(s.keywords.length ? { keywords: s.keywords.join(', ') } : {}),
+    author: { '@type': 'Organization', name: 'TripScout', url: SITE }, image: `${SITE}${s.hero}`, mainEntityOfPage: `${SITE}/${locale}/stories/${slug}`,
     publisher: { '@type': 'Organization', name: 'TripScout', url: SITE },
   };
   const crumbs = {
@@ -92,6 +95,7 @@ export default async function StoryPage({ params }: Props) {
       <div className={`mx-auto flex w-full max-w-[680px] flex-col gap-5 text-[17px] md:text-[19px] ${locale === 'bn' ? 'leading-[1.9]' : 'leading-[1.75]'}`}>
         {s.blocks.map((b, i) => {
           if (b.kind === 'lead') return null;
+          if (b.kind === 'subheading') return <h3 key={i} className="mt-4 font-display text-[20px] font-bold leading-snug md:text-[24px]">{b.text}</h3>;
           if (b.kind === 'heading') return <h2 key={i} className="mt-8 font-display text-[24px] font-extrabold leading-snug md:text-[30px]">{b.text}</h2>;
           if (b.kind === 'image') return <Picture key={i} frame="my-3 aspect-[3/2] rounded-card" src={b.src} alt={b.alt} fill sizes="(max-width: 712px) 100vw, 680px" />;
           if (b.kind === 'list') return <ul key={i} className="flex list-disc flex-col gap-2 pl-6">{b.items.map((item, j) => <li key={j}>{inline(item)}</li>)}</ul>;
