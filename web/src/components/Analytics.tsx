@@ -1,8 +1,8 @@
 import Script from 'next/script';
 import { ConsentBanner } from '@/components/ConsentBanner';
 
-// Google Analytics 4 and Microsoft Clarity. Each loads only when its ID is set in the environment, so local runs
-// and any deployment without the IDs send nothing. IDs are read at request time, not baked into the build.
+// Google Analytics 4 and Microsoft Clarity. Each loads only when its ID is set in the environment, so deployments
+// without the IDs send nothing, and the dev server never loads them. IDs are read at request time, not baked into the build.
 //
 // Consent (product owner's decision, 2026-12-09): both tools run for every visitor. Until a visitor accepts, and
 // after they decline, they run without cookies (Google Consent Mode v2, Clarity's consent signal). Accepting turns
@@ -15,6 +15,8 @@ export const CONSENT_KEY = 'ts-consent'; // 'granted' | 'denied'; absent until t
 const READ_CONSENT = `var c='denied';try{if(localStorage.getItem('${CONSENT_KEY}')==='granted')c='granted';}catch(e){}`;
 
 export function Analytics() {
+  // The dev server (./run-local.sh) reads the real IDs from .env too; never let local previews count as visits.
+  if (process.env.NODE_ENV !== 'production') return null;
   const ga = process.env.GA_MEASUREMENT_ID?.trim();
   const clarity = process.env.CLARITY_PROJECT_ID?.trim();
   const useGa = !!ga && GA_ID.test(ga);
